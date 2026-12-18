@@ -66,7 +66,7 @@ export function writeField(src: Field, f: FieldSpec, d: DialectSpec, opts?: { av
   const names = /[a-z]{3}/i.test(src.raw);
   // Values are canonical (Sunday 0) on both sides, so a day-of-week typed in other numbering never passes.
   const candidates = [src.raw];
-  candidates.push(src.terms.map((t) => writeTerm(t, f, names, avoidStar)).join(','));
+  candidates.push([...new Set(src.terms.map((t) => writeTerm(t, f, names, avoidStar)))].join(','));
   if (specials(src) === '[]' && src.values.length > 0) candidates.push(compress(src.values, f, names));
 
   for (const text of candidates) {

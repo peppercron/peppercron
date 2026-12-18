@@ -118,6 +118,17 @@ describe('convert: entry point', () => {
     expect(notes('58,0 1,3 * * *', 'github-actions', { dialect: 'vixie' })).toEqual([]);
   });
 
+  it('treats years covering 1970-2099 as every year, the range all year fields share', () => {
+    expect(out('cron(0 2 * * ? 1970-2099)', 'quartz', { dialect: 'aws' })).toBe('0 0 2 * * ?');
+    expect(out('cron(0 2 * * ? 1970-2099)', 'kubernetes', { dialect: 'aws' })).toBe('0 2 * * *');
+    expect(out('cron(0 2 * * ? 2100-2150)', 'quartz', { dialect: 'aws' })).toBe('error:year');
+  });
+
+  it('writes a value once even when the source names it twice', () => {
+    expect(out('0 0 * * 0,7', 'kubernetes', { dialect: 'vixie' })).toBe('0 0 * * 0');
+    expect(out('0 0 * * SUN,7', 'quartz', { dialect: 'vixie' })).toBe('0 0 0 ? * SUN');
+  });
+
   it('never throws', () => {
     fc.assert(
       fc.property(fc.anything(), fc.anything(), fc.anything(), (a, b, c) => {

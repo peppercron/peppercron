@@ -636,14 +636,17 @@ renumbered, names kept as names, a single value with a step written `a-max/n`, `
 when the field must not count as a star); its values as a list, three or more consecutive values
 written `a-b`. A field none of them fits is refused: `special-day` at the `L`/`W`/`#` term, otherwise
 `never-runs`. A source second other than `0` is `seconds` where the target has none; a restricted year
-is `year` where the target has none or the year is outside its range. Quartz writes no year when the
+is `year` where the target has none or the year is outside its range. Years are compared within
+1970-2099, the range every dialect with a year field accepts: a year field that selects all of them is
+unrestricted, whatever it says about later years. Quartz writes no year when the
 years are unrestricted; AWS writes `*`; AWS output is always wrapped in `cron(...)`.
 
 **The day rule.** The two day fields are read under the source's `star` and `domDow` strategies as one
 of: every day; day-of-month alone; day-of-week alone; both, combined by OR; both, combined by AND. A
 field that is `?`, or whose values are every day with no `L`/`W`/`#` term, restricts nothing. Under
-`or`, two non-star fields combine by OR unless either restricts nothing (then every day); otherwise
-they combine by AND. The target writes:
+`or`, two non-star fields combine by OR unless either restricts nothing (then every day), or one
+selects no day at all, as a reversed vixie range does (then the other field decides); otherwise they
+combine by AND. The target writes:
 
 | Rule | vixie, kubernetes, github-actions | quartz, aws |
 | --- | --- | --- |

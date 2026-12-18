@@ -17,10 +17,13 @@ export const refuse = (code: ConvertError['code'], message: string, span: Span):
 const unverified = (): Result<never, ConvertError> =>
   refuse('unverified' satisfies ConvertErrorCode, 'peppercron could not prove this conversion exact; please report it', [0, 0]);
 
-/** True when a year field leaves out some year of its own dialect's range. */
-function restrictedYear(y: Field, d: DialectSpec): boolean {
-  const f = d.fields.find((x) => x.name === 'year')!;
-  return y.values.length !== f.max - f.min + 1;
+/** The years every dialect with a year field accepts. Years outside it are beyond what convert compares. */
+const [FIRST_YEAR, LAST_YEAR] = [1970, 2099];
+
+/** The years a field selects within the shared range, or null when it selects all of them. */
+function yearsOf(y: Field): number[] | null {
+  const years = y.values.filter((v) => v >= FIRST_YEAR && v <= LAST_YEAR);
+  return years.length === LAST_YEAR - FIRST_YEAR + 1 ? null : years;
 }
 
 /** A calendar schedule's fields written in the target dialect. */
@@ -33,7 +36,7 @@ function writeCalendar(src: Schedule, from: DialectSpec, to: DialectSpec): Resul
     return refuse('seconds', `${to.id} has no seconds field, so it cannot run at second ${second.raw}`, second.span);
   }
   const year = get('year');
-  const yearRestricted = year !== undefined && restrictedYear(year, from);
+  const yearRestricted = year !== undefined && yearsOf(year) !== null;
   if (year && yearRestricted && !has('year')) {
     return refuse('year', `${to.id} has no year field`, year.span);
   }
@@ -55,7 +58,7 @@ function writeCalendar(src: Schedule, from: DialectSpec, to: DialectSpec): Resul
     } else {
       const f = get(tf.name)!;
       const w = writeField(f, tf, to);
-      if (!w) return refuse('never-runs', `${to.id} cannot write "${f.raw}"`, f.span);
+      if (!w) return refuse('never-runs', `"${f.raw}" selects nothing, so this schedule never runs`, f.span);
       parts.push(w.raw);
     }
   }
@@ -88,7 +91,7 @@ function signature(s: Schedule, d: DialectSpec): string {
   const year = get('year');
   return JSON.stringify([
     get('second')?.values ?? [0], get('minute')?.values, get('hour')?.values, get('month')?.values,
-    year && restrictedYear(year, d) ? year.values : null, daySignature(s, d),
+    year ? yearsOf(year) : null, daySignature(s, d),
   ]);
 }
 

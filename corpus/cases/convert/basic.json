@@ -574,5 +574,90 @@
       "kind": "spec",
       "source": "convert rules, corpus/README.md"
     }
+  },
+  {
+    "id": "years-shared-range-is-every-year",
+    "input": "cron(0 2 * * ? 1970-2099)",
+    "options": {
+      "dialect": "aws"
+    },
+    "to": "quartz",
+    "expect": {
+      "expression": "0 0 2 * * ?",
+      "from": "aws",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "years-shared-range-to-five-fields",
+    "input": "cron(0 2 * * ? 1970-2099)",
+    "options": {
+      "dialect": "aws"
+    },
+    "to": "kubernetes",
+    "expect": {
+      "expression": "0 2 * * *",
+      "from": "aws",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "empty-day-of-week-adds-nothing",
+    "input": "0 0 1 * 5-3",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "kubernetes",
+    "expect": {
+      "expression": "0 0 1 * *",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "empty-day-of-month-adds-nothing",
+    "input": "0 0 5-3 * 1",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "github-actions",
+    "expect": {
+      "expression": "0 0 * * 1",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "sunday-named-twice-written-once",
+    "input": "0 0 * * 0,7",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "kubernetes",
+    "expect": {
+      "expression": "0 0 * * 0",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
   }
 ]

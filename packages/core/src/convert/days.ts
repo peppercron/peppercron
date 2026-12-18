@@ -12,11 +12,20 @@ function coversAll(f: Field, size: number): boolean {
   return !f.terms.some((t) => SPECIAL_KINDS.includes(t.kind)) && f.values.length === size;
 }
 
+const selectsNothing = (f: Field) => f.values.length === 0 && f.terms.every((t) => t.kind === 'any' || t.kind === 'range');
+
 /** The day rule of a parsed pair of day fields under the dialect that parsed them (`star` is already its strategy's). */
 export function dayRule(dom: Field, dow: Field, d: DialectSpec): DayRule {
   const domAll = coversAll(dom, 31);
   const dowAll = coversAll(dow, 7);
-  if (d.domDow === 'or' && !dom.star && !dow.star) return domAll || dowAll ? 'all' : 'or';
+  if (d.domDow === 'or' && !dom.star && !dow.star) {
+    if (domAll || dowAll) return 'all';
+    // An empty field (vixie's reversed range) adds no days to an OR, so the other field decides.
+    const domEmpty = selectsNothing(dom);
+    const dowEmpty = selectsNothing(dow);
+    if (domEmpty !== dowEmpty) return domEmpty ? 'dow' : 'dom';
+    return domEmpty ? 'and' : 'or';
+  }
   if (domAll && dowAll) return 'all';
   if (domAll) return 'dow';
   if (dowAll) return 'dom';
@@ -54,7 +63,7 @@ export function writeDays(dom: Field, dow: Field, from: DialectSpec, to: Dialect
     const special = f.terms.find((t) => SPECIAL_KINDS.includes(t.kind));
     return special
       ? fail('special-day', `${to.id} has no "${special.raw}"`, special.span)
-      : fail('never-runs', `${to.id} cannot write "${f.raw}"`, f.span);
+      : fail('never-runs', `"${f.raw}" selects nothing, so this schedule never runs`, f.span);
   };
 
   switch (dayRule(dom, dow, from)) {

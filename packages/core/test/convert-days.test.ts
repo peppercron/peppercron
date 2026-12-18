@@ -76,6 +76,13 @@ describe('convert: day fields', () => {
     expect(out('0 0 0 1 * 2', 'vixie', { dialect: 'quartz' })).toEqual({ code: 'days-and', span: [6, 11] });
   });
 
+  it('lets the other day field decide when vixie ORs in an empty one', () => {
+    expect(out('0 0 1 * 5-3', 'kubernetes', { dialect: 'vixie' })).toBe('0 0 1 * *');
+    expect(out('0 0 5-3 * 1', 'github-actions', { dialect: 'vixie' })).toBe('0 0 * * 1');
+    expect(out('0 0 1 * 5-3', 'quartz', { dialect: 'vixie' })).toBe('0 0 0 1 * ?');
+    expect(out('0 0 5-3 * 5-3', 'kubernetes', { dialect: 'vixie' })).toEqual({ code: 'never-runs', span: [4, 7] });
+  });
+
   it('turns kubernetes ? into *', () => {
     expect(out('? ? ? ? ?', 'vixie', { dialect: 'kubernetes' })).toBe('* * * * *');
   });

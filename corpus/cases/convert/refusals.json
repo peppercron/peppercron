@@ -321,5 +321,43 @@
       "kind": "spec",
       "source": "convert rules, corpus/README.md"
     }
+  },
+  {
+    "id": "years-after-shared-range",
+    "input": "cron(0 2 * * ? 2100-2150)",
+    "options": {
+      "dialect": "aws"
+    },
+    "to": "quartz",
+    "expectError": {
+      "code": "year",
+      "span": [
+        15,
+        24
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "both-day-fields-empty",
+    "input": "0 0 5-3 * 5-3",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "kubernetes",
+    "expectError": {
+      "code": "never-runs",
+      "span": [
+        4,
+        7
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
   }
 ]
