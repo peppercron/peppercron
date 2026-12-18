@@ -146,3 +146,33 @@ export interface Description {
   /** The locale actually used, after fallback. */
   locale: Locale;
 }
+
+/** Options for convert: how to read the source, as for parse. */
+export type ConvertOptions = ParseOptions;
+
+export type ConvertErrorCode =
+  | 'seconds' | 'year' | 'special-day' | 'days-or' | 'days-and' | 'interval'
+  | 'reboot' | 'never-runs' | 'not-in-source' | 'unverified';
+
+/** Why a schedule cannot be written in the target dialect; `span` marks the part that cannot move. */
+export interface ConvertError {
+  code: ParseErrorCode | ConvertErrorCode;
+  message: string;
+  span: Span;
+}
+
+export type ConvertNoteCode = 'command-dropped' | 'dst' | 'first-run' | 'github-minimum';
+
+/** Something true of a successful conversion that the expression cannot show. */
+export interface ConvertNote {
+  code: ConvertNoteCode;
+  message: string;
+}
+
+export interface Conversion {
+  /** The expression in the target dialect. */
+  expression: string;
+  /** The dialect the input was read as (detected when no dialect was given). */
+  from: Dialect;
+  notes: ConvertNote[];
+}
