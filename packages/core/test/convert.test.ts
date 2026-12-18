@@ -77,6 +77,47 @@ describe('convert: entry point', () => {
     expect(s.ok && s.value.fields[4].values).toEqual([0, 5, 6]);
   });
 
+  it('keeps a macro the target has, and expands one it lacks', () => {
+    expect(out('@daily', 'kubernetes', { dialect: 'vixie' })).toBe('@daily');
+    expect(out('@daily', 'quartz', { dialect: 'vixie' })).toBe('0 0 0 * * ?');
+    expect(out('@weekly', 'aws', { dialect: 'kubernetes' })).toBe('cron(0 0 ? * 1 *)');
+    expect(err('@reboot', 'kubernetes', { dialect: 'vixie' })).toEqual({ code: 'reboot', span: [0, 7] });
+  });
+
+  it('converts intervals between kubernetes and aws', () => {
+    expect(out('rate(90 minutes)', 'kubernetes', { dialect: 'aws' })).toBe('@every 1h30m');
+    expect(notes('rate(90 minutes)', 'kubernetes', { dialect: 'aws' })).toEqual(['first-run']);
+    expect(out('@every 1h30m', 'aws', { dialect: 'kubernetes' })).toBe('rate(90 minutes)');
+    expect(out('@every 24h', 'aws', { dialect: 'kubernetes' })).toBe('rate(1 day)');
+    expect(out('@every 2h', 'aws', { dialect: 'kubernetes' })).toBe('rate(2 hours)');
+    expect(out('rate(1 minute)', 'kubernetes', { dialect: 'aws' })).toBe('@every 1m');
+    expect(out('rate(3 days)', 'kubernetes', { dialect: 'aws' })).toBe('@every 72h');
+  });
+
+  it('refuses intervals that cannot move', () => {
+    expect(out('@every 90s', 'aws', { dialect: 'kubernetes' })).toBe('error:interval');
+    expect(err('rate(5 minutes)', 'vixie', { dialect: 'aws' })).toEqual({ code: 'interval', span: [0, 15] });
+    expect(out('@every 5m', 'quartz', { dialect: 'kubernetes' })).toBe('error:interval');
+  });
+
+  it('drops a crontab command, with a note', () => {
+    expect(out('0 2 * * * /bin/backup', 'kubernetes', { dialect: 'vixie' })).toBe('0 2 * * *');
+    expect(notes('0 2 * * * /bin/backup', 'kubernetes', { dialect: 'vixie' })).toEqual(['command-dropped']);
+  });
+
+  it('notes daylight saving only in a zone that has it', () => {
+    expect(notes('0 2 * * *', 'quartz', { dialect: 'vixie', timezone: 'America/New_York' })).toEqual(['dst']);
+    expect(notes('0 2 * * *', 'quartz', { dialect: 'vixie', timezone: 'UTC' })).toEqual([]);
+    expect(notes('0 2 * * *', 'quartz', { dialect: 'vixie', timezone: 'Asia/Tokyo' })).toEqual([]);
+  });
+
+  it('notes GitHub Actions running at most every 5 minutes', () => {
+    expect(notes('*/2 * * * *', 'github-actions', { dialect: 'vixie' })).toEqual(['github-minimum']);
+    expect(notes('*/5 * * * *', 'github-actions', { dialect: 'vixie' })).toEqual([]);
+    expect(notes('58,0 * * * *', 'github-actions', { dialect: 'vixie' })).toEqual(['github-minimum']);
+    expect(notes('58,0 1,3 * * *', 'github-actions', { dialect: 'vixie' })).toEqual([]);
+  });
+
   it('never throws', () => {
     fc.assert(
       fc.property(fc.anything(), fc.anything(), fc.anything(), (a, b, c) => {

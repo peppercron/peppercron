@@ -1,8 +1,10 @@
 import { getDialect, type DialectSpec } from '../dialects';
 import type {
-  Conversion, ConvertError, ConvertErrorCode, Dialect, Field, FieldName, ParseError, ParseOptions, Result, Schedule, Span, Tz,
+  Conversion, ConvertError, ConvertErrorCode, ConvertNote, Dialect, Field, FieldName, Interval, ParseError, ParseOptions,
+  Result, Schedule, Span, Tz,
 } from '../types';
-import { writeDays } from './days';
+import { region } from '../parse/forms';
+import { daySignature, writeDays } from './days';
 import { sameValues, writeField } from './write';
 
 type Parse = (input: string, opts?: ParseOptions | null) => Result<Schedule, ParseError>;
@@ -61,7 +63,65 @@ function writeCalendar(src: Schedule, from: DialectSpec, to: DialectSpec): Resul
   return { ok: true, value: to.wrapper ? `${to.wrapper}(${text})` : text };
 }
 
-export function createConvert(parse: Parse, _tz: Tz) {
+/** An interval in the target's own form: Kubernetes `@every` or AWS `rate(...)`. */
+function writeInterval(i: Interval, to: DialectSpec): Result<string, ConvertError> {
+  const n = i.seconds;
+  if (to.interval === 'go-duration') {
+    const h = Math.floor(n / 3600);
+    const m = Math.floor((n % 3600) / 60);
+    const sec = n % 60;
+    return { ok: true, value: `@every ${h ? `${h}h` : ''}${m ? `${m}m` : ''}${sec ? `${sec}s` : ''}` };
+  }
+  if (to.interval === 'aws-rate' && n % 60 === 0) {
+    const [count, unit] = n % 86400 === 0 ? [n / 86400, 'day'] : n % 3600 === 0 ? [n / 3600, 'hour'] : [n / 60, 'minute'];
+    return { ok: true, value: `rate(${count} ${unit}${count === 1 ? '' : 's'})` };
+  }
+  return refuse('interval', to.interval === 'aws-rate'
+    ? 'rate() counts whole minutes only'
+    : `${to.id} has no fixed-interval form; a clock-based expression would run at different times`, i.span);
+}
+
+/** What a schedule fires on, comparable across dialects: the final check that a conversion is exact. */
+function signature(s: Schedule, d: DialectSpec): string {
+  if (s.interval) return `every ${s.interval.seconds}`;
+  const get = (name: FieldName) => s.fields.find((f) => f.name === name);
+  const year = get('year');
+  return JSON.stringify([
+    get('second')?.values ?? [0], get('minute')?.values, get('hour')?.values, get('month')?.values,
+    year && restrictedYear(year, d) ? year.values : null, daySignature(s, d),
+  ]);
+}
+
+/** True when two runs can come less than 5 minutes apart. */
+function underFiveMinutes(s: Schedule): boolean {
+  const m = s.fields.find((f) => f.name === 'minute')?.values ?? [];
+  const h = s.fields.find((f) => f.name === 'hour')?.values ?? [];
+  if (m.some((v, i) => i > 0 && v - m[i - 1] < 5)) return true;
+  const acrossHour = m.length > 0 && m[0] + 60 - m[m.length - 1] < 5;
+  return acrossHour && h.some((x) => h.includes((x + 1) % 24));
+}
+
+const YEAR_SECONDS = 366 * 86400;
+
+export function createConvert(parse: Parse, tz: Tz) {
+  function notesFor(src: Schedule, from: DialectSpec, to: DialectSpec, out: Schedule): ConvertNote[] {
+    const notes: ConvertNote[] = [];
+    if (src.trailing) notes.push({ code: 'command-dropped', message: 'The command after the schedule was left out.' });
+    const now = Math.floor(Date.now() / 1000);
+    if (!src.interval && tz.transitions(src.timezone, now, now + YEAR_SECONDS).length > 0) {
+      notes.push({ code: 'dst', message: `${from.id} and ${to.id} handle the daylight-saving changes in ${src.timezone} differently, so runs near them can differ.` });
+    }
+    if (src.interval && from.intervalFirst !== to.intervalFirst) {
+      notes.push({ code: 'first-run', message: to.intervalFirst === 'at-anchor'
+        ? `${to.id} runs as soon as the schedule is created; ${from.id} waits one interval first.`
+        : `${to.id} waits one interval before the first run; ${from.id} runs as soon as the schedule is created.` });
+    }
+    if (to.id === 'github-actions' && underFiveMinutes(out)) {
+      notes.push({ code: 'github-minimum', message: 'GitHub Actions runs scheduled workflows at most once every 5 minutes.' });
+    }
+    return notes;
+  }
+
   return function convert(s: Schedule | string, to: Dialect, opts?: ParseOptions | null): ConvertResult {
     try {
       const target = getDialect(String(to));
@@ -83,9 +143,23 @@ export function createConvert(parse: Parse, _tz: Tz) {
         return { ok: true, value: { expression: source.source, from: source.dialect, notes: [] } };
       }
       const from = getDialect(source.dialect)!;
-      const written = writeCalendar(source, from, target);
+
+      let written: Result<string, ConvertError>;
+      if (source.interval) written = writeInterval(source.interval, target);
+      else if (source.fields.length === 0) {
+        return refuse('reboot', `${target.id} has no "${source.macro ?? ''}"`, region(source.source));
+      } else if (source.macro && target.macros[source.macro] === from.macros[source.macro]) {
+        written = { ok: true, value: source.macro };
+      } else written = writeCalendar(source, from, target);
       if (!written.ok) return written;
-      return { ok: true, value: { expression: written.value, from: source.dialect, notes: [] } };
+
+      const check = parse(written.value, { dialect: target.id, timezone: source.timezone });
+      if (!check.ok || signature(check.value, target) !== signature(source, from)) return unverified();
+
+      return {
+        ok: true,
+        value: { expression: written.value, from: source.dialect, notes: notesFor(source, from, target, check.value) },
+      };
     } catch {
       return unverified();
     }
