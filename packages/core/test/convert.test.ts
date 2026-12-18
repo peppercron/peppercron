@@ -43,6 +43,40 @@ describe('convert: entry point', () => {
     expect(out(s.value as never, 'vixie', {})).toBe('0 2 * * 1');
   });
 
+  it('converts the same schedule between the five dialects', () => {
+    expect(out('0 2 * * 1', 'quartz', { dialect: 'vixie' })).toBe('0 0 2 ? * 2');
+    expect(out('0 2 * * MON', 'aws', { dialect: 'vixie' })).toBe('cron(0 2 ? * MON *)');
+    expect(out('0 0 2 ? * 2', 'vixie', { dialect: 'quartz' })).toBe('0 2 * * 1');
+    expect(out('0 2 * * 1', 'kubernetes', { dialect: 'vixie' })).toBe('0 2 * * 1');
+    expect(out('cron(0 2 ? * MON *)', 'github-actions', { dialect: 'aws' })).toBe('0 2 * * MON');
+  });
+
+  it('refuses a seconds field other than 0', () => {
+    expect(err('30 0 2 * * ?', 'vixie', { dialect: 'quartz' })).toEqual({ code: 'seconds', span: [0, 2] });
+  });
+
+  it('writes a single value with a step as a range for vixie', () => {
+    expect(out('0 5/15 * * * ?', 'vixie', { dialect: 'quartz' })).toBe('5-59/15 * * * *');
+  });
+
+  it('refuses a year where the target has none, or out of its range', () => {
+    expect(err('0 0 2 * * ? 2027', 'vixie', { dialect: 'quartz' })).toEqual({ code: 'year', span: [12, 16] });
+    expect(out('cron(0 2 * * ? 2150)', 'quartz', { dialect: 'aws' })).toBe('error:year');
+  });
+
+  it('carries years between quartz and aws', () => {
+    expect(out('cron(0 2 * * ? *)', 'quartz', { dialect: 'aws' })).toBe('0 0 2 * * ?');
+    expect(out('0 0 2 * * ? 2027', 'aws', { dialect: 'quartz' })).toBe('cron(0 2 * * ? 2027)');
+    expect(out('0 0 2 * * ?', 'aws', { dialect: 'quartz' })).toBe('cron(0 2 * * ? *)');
+  });
+
+  it('keeps Friday to Sunday when the target numbers Sunday differently', () => {
+    const r = convert('0 2 * * 5-7', 'kubernetes', { dialect: 'vixie' });
+    if (!r.ok) throw new Error(r.error.message);
+    const s = parse(r.value.expression, { dialect: 'kubernetes' });
+    expect(s.ok && s.value.fields[4].values).toEqual([0, 5, 6]);
+  });
+
   it('never throws', () => {
     fc.assert(
       fc.property(fc.anything(), fc.anything(), fc.anything(), (a, b, c) => {
