@@ -14,13 +14,20 @@ const UNIT_NS: Record<string, number> = {
 /** Go's Duration is an int64 of nanoseconds. */
 const MAX_NS = 2 ** 63;
 
-/** Go's time.ParseDuration, in nanoseconds: `[-+]?([0-9]*(\.[0-9]*)?[a-z]+)+`, or a bare 0. null = invalid. */
-function goDurationNs(text: string): number | null {
+/** One `number unit` term of a Go duration: `value` as written, `ns` its whole-nanosecond contribution. */
+export interface GoTerm { value: number; unit: string; ns: number }
+
+/**
+ * Go's time.ParseDuration: `[-+]?([0-9]*(\.[0-9]*)?[a-z]+)+`, or a bare 0. `ns` is the signed total in nanoseconds
+ * and `terms` the terms in order. null = invalid.
+ */
+export function goDuration(text: string): { ns: number; terms: GoTerm[] } | null {
   const sign = text[0] === '-' ? -1 : 1;
   let rest = text[0] === '-' || text[0] === '+' ? text.slice(1) : text;
-  if (rest === '0') return 0;
+  if (rest === '0') return { ns: 0, terms: [] };
   if (rest === '') return null;
   let total = 0;
+  const terms: GoTerm[] = [];
   while (rest !== '') {
     const m = /^(\d*)(?:\.(\d*))?([^\d.]+)/.exec(rest);
     if (!m || (m[1] === '' && (m[2] ?? '') === '')) return null;
@@ -28,12 +35,16 @@ function goDurationNs(text: string): number | null {
     const unit = UNIT_NS[m[3]];
     const frac = m[2] ?? '';
     // Go adds the fraction as float64(f) * (unit / scale), truncated; this mirrors it.
-    total += Number(m[1] || '0') * unit + (frac === '' ? 0 : Math.floor(Number(frac) * (unit / 10 ** frac.length)));
+    const ns = Number(m[1] || '0') * unit + (frac === '' ? 0 : Math.floor(Number(frac) * (unit / 10 ** frac.length)));
+    total += ns;
     if (!(total < MAX_NS)) return null;
+    terms.push({ value: Number(`${m[1] || '0'}.${frac || '0'}`), unit: m[3], ns });
     rest = rest.slice(m[0].length);
   }
-  return sign * total;
+  return { ns: sign * total, terms };
 }
+
+const goDurationNs = (text: string): number | null => goDuration(text)?.ns ?? null;
 
 const RATE_UNITS: Record<string, number> = {
   minute: 60, minutes: 60, hour: 3600, hours: 3600, day: 86400, days: 86400,

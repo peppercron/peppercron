@@ -38,16 +38,19 @@ four of your users.
 
 Other properties, because a scheduling library that surprises you is worse than none:
 
-- **Never throws.** `parse` returns a result; `next`, `prev` and `matches` return `[]` or `false`.
-- **Zero runtime dependencies**, ESM + CJS, browser-safe, under 8 KB gzipped.
+- **Never throws.** `parse` and `describe` return a result; `next`, `prev` and `matches` return `[]` or `false`.
+- **Zero runtime dependencies**, ESM + CJS, browser-safe, under 14 KB gzipped.
 - **Every field and term carries its character span**, for editor underlines and error markers.
 - **Intervals too** — Kubernetes `@every 1h30m` and EventBridge `rate(5 minutes)`.
+- **Plain-language descriptions.** `describe('0 0 * * 1')` is "Every Monday at midnight", in English or
+  French (French is an unreviewed draft), with each phrase linked to the span of the expression it came
+  from. There is a Pig Latin pseudo-locale for checking translation seams.
 
 ## The corpus
 
 `corpus/` is the source of truth, not the TypeScript. It is plain JSON plus prose evidence, with no
 dependency on this implementation: dialect data, a closed list of behaviour strategies, JSON Schemas,
-and 146 parse and run-time cases.
+and 146 parse and run-time cases plus 319 describe cases in three locales.
 
 Two things make it worth looking at even if you never write a line of JavaScript:
 
@@ -72,18 +75,20 @@ corpus/            dialect data, evidence and cases — the source of truth
 
 ## Status
 
-`0.1.0`. The parser and the run-time engine are done for all five dialects, with 382 tests and
-property tests over the DST transitions.
+`0.1.0` is the last release. The parser and the run-time engine are done for all five dialects, with
+property tests over the DST transitions, and `describe` is done in English, French (unreviewed) and a
+Pig Latin pseudo-locale, with property tests over every dialect and locale. `describe` is on `main`
+and is not in a published release yet.
 
 Planned, roughly in order: `lint` (flag expressions that are legal but don't mean what you think —
-AWS's `?` rule first), `describe` (plain English), `convert` (between dialects), a CLI, the site, and
-Go and Python ports built against the corpus.
+AWS's `?` rule first), `convert` (between dialects), a CLI, the site, and Go and Python ports built
+against the corpus.
 
 ## Development
 
 ```sh
 npm install
-npm test            # 382 tests across the suite and the corpus runner
+npm test            # the whole suite and the corpus runner
 npm run typecheck
 npm run build
 npm run size -w peppercron   # enforces the gzipped budget

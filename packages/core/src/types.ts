@@ -121,3 +121,28 @@ export interface Tz {
   /** Transitions with fromSec < at <= toSec, ascending. */
   transitions(zone: string, fromSec: number, toSec: number): Transition[];
 }
+
+export type Locale = 'en' | 'fr' | 'en-x-piglatin';
+
+export interface DescribeOptions extends ParseOptions {
+  /** Default 'en'. Matched on the whole tag, then on the language subtag; otherwise 'en'. */
+  locale?: string;
+  /** Default: false for 'en' and 'en-x-piglatin', true for 'fr'. */
+  use24h?: boolean;
+  /** Adds zero seconds, the timezone and the full year range. Default false. */
+  verbose?: boolean;
+}
+
+export interface DescriptionPart {
+  text: string;
+  /** [start, end) into Schedule.source that this phrase describes; null for joining words and for phrases about unrestricted fields. */
+  span: Span | null;
+}
+
+export interface Description {
+  text: string;
+  /** In reading order; concatenating their `text` gives `Description.text` exactly. */
+  parts: DescriptionPart[];
+  /** The locale actually used, after fallback. */
+  locale: Locale;
+}

@@ -3,12 +3,13 @@
 Parse cron schedules and compute when they run, correctly across timezones and DST.
 
 - Zero runtime dependencies. Works in Node and in the browser.
-- Never throws. `parse` returns a result; `next`, `prev` and `matches` return `[]` or `false` for input they cannot use.
+- Never throws. `parse` and `describe` return a result; `next`, `prev` and `matches` return `[]` or `false` for input they cannot use.
 - DST behaviour follows what each scheduler really does: derived from the cronie, Quartz and robfig/cron source where there is one, and from GitHub's and AWS's own documentation where there is not - with every remaining gap written down as an explicit assumption rather than a guess (see the corpus [Assumptions list](../../corpus/README.md#assumptions)).
 - Every parsed field and term carries its character span in the source, for editors and error underlines.
-- Under 8 KB gzipped.
+- Every schedule can be described in plain language, in English, French or Pig Latin, with each phrase linked to the part of the expression it came from.
+- Under 14 KB gzipped.
 
-Five dialects are supported. `describe`, `lint` and `convert` are planned.
+Five dialects are supported. `lint` and `convert` are planned.
 
 | Dialect | What it is | A run in a gap (spring forward) | A run in an overlap (fall back) |
 | --- | --- | --- | --- |
@@ -163,6 +164,110 @@ if (s.ok) {
 }
 ```
 
+## Describe
+
+```ts
+import { describe } from 'peppercron';
+
+const d = describe('0 0 * * 1');
+if (d.ok) {
+  d.value.text;   // 'Every Monday at midnight'
+  d.value.parts;  // [ { text: 'Every Monday', span: [8, 9] },
+                  //   { text: ' ', span: null },
+                  //   { text: 'at midnight', span: [0, 3] } ]
+  d.value.locale; // 'en'
+}
+```
+
+`describe(s, opts?)` turns a schedule into one sentence. `s` is a parsed `Schedule` or a string; a string is parsed first with `opts.dialect` and `opts.timezone`, and a string that does not parse returns the same `ParseError` that `parse` would. A `Schedule` is described with its own dialect and timezone, and `opts.dialect` and `opts.timezone` are ignored. It never throws, for any input.
+
+It returns `{ ok: true, value: { text, parts, locale } }`:
+
+| Field | Meaning |
+| --- | --- |
+| `text` | The sentence. The first letter is capitalised and there is no full stop. |
+| `parts` | The same sentence in reading order, split into phrases. Concatenating their `text` gives `text` exactly. |
+| `locale` | The locale actually used, after fallback. |
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `locale` | `'en'` | `'en'`, `'fr'` or `'en-x-piglatin'`. The whole tag is matched first (ignoring case, with `_` read as `-`), then its language subtag (`'fr-CA'` and `'fr_CA'` give `'fr'`); anything else gives `'en'`. It is never an error: read `locale` on the result to see what was used. |
+| `use24h` | `false` for `en` and `en-x-piglatin`, `true` for `fr` | The 24-hour clock (`14:00`, or `14 h 00` in French) instead of `2:00 PM`. Midnight and noon are always the words "midnight" and "noon". |
+| `verbose` | `false` | Adds what the short form leaves out; see below. |
+| `dialect`, `timezone` | as for `parse` | Used only when `s` is a string. |
+
+### Parts and spans
+
+Each part has a `span`: the `[start, end)` offsets into `Schedule.source` of the part of the expression that phrase describes. A site can use it to highlight `1` in `0 0 * * 1` while the reader hovers "Every Monday".
+
+- A joining word (`' '`, `', '`) and a phrase about an unrestricted field (the "Every day" in "Every day at 2:00 AM") have `span: null`.
+- Adjacent parts with the same span are merged into one, so a `null` joiner and the unrestricted phrase next to it read as a single part (`'Every day '` in the second example below).
+- A phrase that covers several fields has one span over all of them: "at 2:00 AM" covers minute and hour, so `[0, 3]` in `0 2 * * *`. The time fields are always adjacent, so the span is contiguous.
+- For a macro such as `@daily`, every non-null span is the macro's span; for an interval (`@every 1h30m`, `rate(5 minutes)`) it is the interval's.
+
+### Examples
+
+A frequency leads with how often it runs, and the day phrase follows after a comma:
+
+```ts
+describe('*/15 9-17 * * 1-5', { dialect: 'vixie' });
+// text: 'Every 15 minutes from 9:00 AM to 5:45 PM, every weekday'
+// parts: [ { text: 'Every 15 minutes', span: [0, 4] },
+//          { text: ' ', span: null },
+//          { text: 'from 9:00 AM to 5:45 PM', span: [5, 9] },
+//          { text: ', ', span: null },
+//          { text: 'every weekday', span: [14, 17] } ]
+```
+
+`verbose` adds the zero seconds, the timezone and, for a year field that allows every year, "every year". Here Quartz has a seconds field, so the clock reads `2:00:00 AM`:
+
+```ts
+describe('0 0 2 * * ?', { dialect: 'quartz', timezone: 'Europe/London', verbose: true });
+// text: 'Every day at 2:00:00 AM, Europe/London time'
+// parts: [ { text: 'Every day ', span: null },
+//          { text: 'at 2:00:00 AM', span: [0, 5] },
+//          { text: ', Europe/London time', span: null } ]
+```
+
+When the day-of-month and day-of-week fields are both set, dialects that OR them say so plainly, and `describe` does not judge it:
+
+```ts
+describe('0 0 1 * 1', { dialect: 'vixie' });
+// text: 'On the 1st of the month or on Mondays at midnight'
+// parts: [ { text: 'On the 1st', span: [4, 5] },
+//          { text: ' of the month or ', span: null },
+//          { text: 'on Mondays', span: [8, 9] },
+//          { text: ' ', span: null },
+//          { text: 'at midnight', span: [0, 3] } ]
+```
+
+### How it reads
+
+The sentence is written the way a person would say it. The rules below are the common ones; every one is pinned by a case in the [corpus](../../corpus/README.md#describe-cases-casesdescribejson).
+
+- **Times.** A schedule with a single second value (dialects without a seconds field count as second 0) and at most 6 minute-and-hour combinations lists its clock times and leads with the days: `0 9,13,17 * * *` is "Every day at 9:00 AM, 1:00 PM and 5:00 PM". Anything else is a frequency and leads with it: `*/15 * * * *` is "Every 15 minutes", `0 9-17 * * *` is "Every hour, on the hour, from 9:00 AM to 5:00 PM". A step that does not divide its field says where it restarts: `*/7 * * * *` is "Every 7 minutes, counting from the top of each hour". Seconds appear when they are not zero (Quartz `30 0 2 * * ?` is "Every day at 2:00:30 AM").
+- **Days.** `1-5` (or `MON-FRI`, or `2-6` in Quartz) is "every weekday" and Saturday plus Sunday is "at weekends", however they are written. A day-of-month step is listed, since it restarts each month. Quartz's `L`, `L-3`, `LW`, `15W`, `6L` and `6#3` read as "the last day of the month", "3 days before the last day of the month", "the last weekday of the month", "the weekday nearest the 15th", "the last Friday of the month" and "the third Friday of the month". Quartz never moves `nW` into another month, so `1W` is "the first weekday of the month" and from `28W` on it is "the weekday nearest the 30th, within the month". When a schedule applies both day fields together (AND rather than OR), the day-of-week part follows as a condition: "On the 13th of every month at midnight, if it is a Monday or Friday". Which of the two applies is decided per dialect, exactly as `next` decides it.
+- **Months and years.** They come last: ", in January and July", ", from March to June", ", in 2027 only". A year field that allows every year is left out, and `verbose` reads it as "every year". A day-of-month and a month that are each a single value read as a date: `0 0 1 1 *` is "On January 1st at midnight".
+- **Macros.** A macro reads as its expansion: `@daily` is "Every day at midnight", `@weekly` is "Every Sunday at midnight". `@reboot` is "At startup".
+- **Intervals.** `@every 1h30m` is "Every 1 hour and 30 minutes" and `rate(5 minutes)` is "Every 5 minutes", in the units as written. A Kubernetes `@every` really runs at whole seconds, with a floor of one, so when the written amounts do not say that exactly (`@every 100ms`, `@every 1m500ms`) the whole seconds it runs at are read in the largest of hours, minutes and seconds that divides them: "Every second", "Every minute". `verbose` adds ", counted from when the schedule starts", because an interval's runs depend on its anchor.
+- **A schedule that never runs.** An expression such as vixie's `5-1` in the minute field matches nothing, and reads "Never". Under OR day semantics an empty day side drops out instead, so `0 0 5-1 * 1` is "Every Monday at midnight".
+- **Wrapping ranges.** An hour range that wraps past midnight reads from its first run to its last only when it runs every day: Quartz `0 */30 22-2 * * ?` is "Every 30 minutes from 10:00 PM to 2:30 AM". With any day, month or year restriction the hours are listed instead, because the overnight window would otherwise seem to start on a day that does not run: `0 */30 22-2 ? * 2-6` is "Every 30 minutes during the 12 AM, 1 AM, 2 AM, 10 PM and 11 PM hours, every weekday". A minute or second range is never read as wrapping: `0-10,50-59 9 * * *` lists its minutes.
+- **Verbose.** `verbose` shows seconds on every clock time in a dialect that has a seconds field, appends the timezone (`', Europe/London time'`, or `', UTC'`), and, when the schedule has a year field that allows every year, adds ", every year" (a restricted year range appears with or without `verbose`, and a schedule with no year field gets nothing). A schedule that never runs, and `@reboot`, get no timezone.
+
+### Locales
+
+- `en`: English, 12-hour clock by default.
+- `fr`: French, 24-hour clock by default (`2 h 00`, `14 h 30`; with `use24h: false` it uses `2:00 AM`). **The French wording is an unreviewed draft.** Every French case in the corpus is flagged `needs-fluent-check`, and until a fluent speaker has been through them you should treat the phrasing as provisional.
+- `en-x-piglatin`: a pseudo-locale. It is the English sentence with each word run through Pig Latin, which makes any text that was never routed through `describe` stand out when you are testing a translation seam. Digits are left alone, as is any run of letters touching a digit (`1st`), and spans are unchanged; `Every Monday at 2:00 AM` becomes `Everyway Ondaymay atway 2:00 AMway`, so the AM of a clock time is transformed too. A word is a run of ASCII letters not touching a digit; one starting with a vowel gets `way`, otherwise its leading consonants move to the end followed by `ay`.
+
+```ts
+describe('0 0 * * 1', { locale: 'fr' });
+// text: 'Tous les lundis à minuit'
+// parts: [ { text: 'Tous les lundis', span: [8, 9] },
+//          { text: ' ', span: null },
+//          { text: 'à minuit', span: [0, 3] } ]
+```
+
 ## DST
 
 The same expression behaves differently on different schedulers, and the library models that.
@@ -198,7 +303,7 @@ const tz: Tz = {
   offsetAt: () => 0,
   transitions: () => [],
 };
-const { parse, next, prev, matches } = createCore(tz);
+const { parse, next, prev, matches, describe } = createCore(tz);
 ```
 
 ## Licence

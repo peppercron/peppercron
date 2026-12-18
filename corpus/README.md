@@ -25,10 +25,13 @@ corpus/
                               (basic, errors, detection, kubernetes, github-actions, aws, intervals)
   cases/next/*.json          run-time cases: schedule plus a window in, Run list out
                               (basic, dst, kubernetes, github-actions, aws, intervals)
+  cases/describe/*.json      describe cases: expression and options in, Description or ParseError out;
+                              one file per locale (en, fr, en-x-piglatin)
 ```
 
-Case files are grouped by subject, not by dialect; the filenames carry no meaning beyond that. A
-runner loads every `*.json` under `cases/parse` and `cases/next`.
+Parse and run-time case files are grouped by subject, not by dialect; their filenames carry no
+meaning beyond that. Describe case files are the exception: one file per locale, named for it. A
+runner loads every `*.json` under `cases/parse`, `cases/next` and `cases/describe`.
 
 ## Conventions that apply everywhere
 
@@ -479,6 +482,138 @@ the same anchor.
 
 Deriving three assertions from one case is deliberate: it means a port cannot satisfy the corpus by
 special-casing `next`.
+
+## Describe cases (`cases/describe/*.json`)
+
+`describe` turns a schedule into one sentence plus the pieces of it, each linked to the part of the
+expression it came from. The files are `en.json`, `fr.json` and `en-x-piglatin.json`, one per locale,
+validated by `schemas/describe-case.schema.json`. `en.json` is the normative one: its cases define the
+wording rules below, and every case in it is a worked example of one.
+
+```jsonc
+{
+  "id": "en-days-monday",
+  "input": "0 0 * * 1",                    // exactly what a user types
+  "options": { "dialect": "vixie" },        // dialect, timezone, locale, use24h, verbose; all optional
+  "expect": {                               // exactly one of `expect` or `expectError`
+    "text": "Every Monday at midnight",
+    "locale": "en",                         // the locale after fallback, which can differ from options.locale
+    "parts": [
+      { "text": "Every Monday", "span": [8, 9] },
+      { "text": " ", "span": null },
+      { "text": "at midnight", "span": [0, 3] }
+    ]
+  },
+  "provenance": { "kind": "spec", "source": "describe design: days" }
+}
+```
+
+`expect` is compared **in full**: `text`, `locale` and every part, in order, span included. Concatenating
+the parts' `text` gives `text`. `expectError` is `{ "code", "span" }`, as in parse cases, for an input
+that does not parse: `describe` returns the parser's error unchanged. `describe` never throws and
+never returns a partial result. Input that is neither a string nor a schedule (for example `null`) is also an
+error result; a port in a statically typed language has no such input and need not model it.
+
+Omitting `options.dialect` exercises detection, omitting `timezone` means UTC, omitting `locale` means
+`en`, omitting `use24h` takes the locale's default (12-hour for `en` and `en-x-piglatin`, 24-hour for
+`fr`), omitting `verbose` means `false`. The `locale` option is matched on the whole tag
+case-insensitively with `_` read as `-`, then on the language subtag (`fr-CA` and `fr_CA` give `fr`);
+anything else gives `en`. `expect.locale` records the result (`en-locale-falls-back`,
+`fr-locale-falls-back`).
+
+### Parts
+
+A phrase's part holds all of that phrase's own words. The separator that joins it to the previous
+phrase (`" "`, `", "`) is its own part with `span: null`, and so is a phrase about an unrestricted field
+(the "Every day" of "Every day at 2:00 AM"). After the renderer has produced its parts, a port must:
+
+1. drop parts whose text is empty;
+2. **merge** adjacent parts with equal spans (both `null`, or the same `[start, end)` pair) by
+   concatenating their text;
+3. **capitalise** the first character of the first part (in the locale's own rules).
+
+There is no trailing full stop. So `0 2 * * 1` gives "Every Monday" `[8, 9]`, `" "` `null`, "at 2:00 AM"
+`[0, 3]`, while `0 2 * * *` gives "Every day " as one `null` part, because the unrestricted phrase and its
+separator are both `null` and merged (`en-time-0200`). A phrase that covers several adjacent fields has one span from the start of the
+first to the end of the last ("at 2:00 AM" covers minute and hour: `[0, 3]`; with a Quartz seconds field
+it covers all three). For a macro every non-null span is the macro token's span; for an interval
+(`@every 1h30m`, `rate(5 minutes)`) it is the interval's. A `Schedule` input is described with its own
+dialect and timezone; the options' `dialect` and `timezone` apply to a string. The trailing crontab
+command is never described.
+
+### The wording rules
+
+Two stages: decisions that do not depend on the language, then words. A port makes the same decisions
+for every locale and only the words and their order change. The `en.json` cases pin each of these; ids
+below are examples, not an index.
+
+**Decisions.**
+
+- **A schedule that never runs.** A field with no values (vixie's wrapping `5-1` expands to nothing)
+  makes the schedule "Never", spanning the first such field by position (`en-never-*`). The exception
+  is a day-of-month or day-of-week side under OR semantics: the empty side drops out and the other
+  describes the schedule, and one side being empty under AND is "Never".
+- **Day fields.** OR or AND is decided exactly as the matcher decides it, from the dialect's `domDow`
+  and `star` strategies; `?` counts as a star. Both open is every day. Under OR, a side that matches
+  every day makes the whole thing every day (`0 0 1 * 0-6` is "Every day at midnight"), and
+  `0 0 */2 * 1` is AND under vixie (cronie reads `*/2` as a star) but OR under Kubernetes
+  (`en-days-star-rule-and`, `en-days-kubernetes-step-is-or`). Day of week is classified over the
+  canonical 0-6, not the dialect's own range, so vixie `7` and Quartz `1` are Sunday.
+- **Patterns.** A field's values are classified once as *all*, a *single* value, a *range* (a
+  contiguous run of at least 2 values; it can wrap past the end of the field), a *step* (exactly the
+  field's minimum, then every n-th value up to its maximum, with n at least 2; second, minute and hour
+  only, and it *divides* the field when n divides the field's size) or a *list*. The classification is
+  by value, not by spelling, so `0,15,30,45 * * * *` reads as "Every 15 minutes" and `MON-FRI`, `1-5` and
+  Quartz `2-6` all read as "every weekday". Day-of-month, day-of-week, month and year steps are always
+  listed, since they restart each month or week.
+- **Fixed times or a frequency.** A schedule is fixed-time when its second field is a single value (a
+  dialect with no second field counts as second 0) and the number of minute-by-hour combinations is at
+  most 6; it lists those clock times, in order. Anything else is a frequency: the finest field that is
+  not a single value gives the frequency, finer single values say where in each period it runs, and
+  coarser restricted fields narrow it.
+- **Dates.** A day-of-month and a month that are each a single value read as a date.
+
+**English words** (the other locales follow the same structure):
+
+| Part | Rule | Cases |
+| --- | --- | --- |
+| Clock times | 12-hour `h:mm AM/PM` (`12:30 AM`, `12:00:30 PM`), 24-hour `HH:mm`. Seconds appear when non-zero, or on every time with `verbose` in a dialect that has a seconds field. Exactly `00:00:00` is "midnight" and `12:00:00` is "noon", on both clocks and in `verbose` | `en-time-*`, `en-verbose-quartz-midnight-stays-a-word` |
+| Fixed times | `{days} at {time}, {time} and {time}`; with no day restriction, "every day" with a `null` span | `en-time-three-hours` |
+| Frequency | "Every minute", "Every 15 minutes", "Every hour, on the hour", "Every hour at 30 minutes past", "Every 2 hours, on the hour". A step that does not divide its field adds ", counting from the top of each hour" (minutes), ", counting from the top of each minute" (seconds) or ", counting from midnight" (hours) | `en-freq-*` |
+| Narrowing | An hour range reads "from {first run} to {last run}", using the actual first and last runs (`*/15 9-17` ends "5:45 PM"), and a range that wraps past midnight reads straight through ("from 10:00 PM to 2:30 AM") only when every day runs; with any day, month or year restriction its hours are listed ("during the 12 AM, 1 AM, 2 AM, 10 PM and 11 PM hours"). A minute or second range never reads as wrapping: it is listed. An hour list reads "during the 9 AM, 1 PM and 5 PM hours". A minute or second range or list reads "at minutes 10 to 20 past", "during minute 5 of every hour" | `en-freq-hourly-range-*`, `en-freq-quartz-hour-range-past-midnight`, `en-freq-*-hour-wrap-*`, `en-freq-minute-wrap*` |
+| Days | "Every Monday", "Every weekday", "At weekends", "On Monday, Wednesday and Friday", "From Tuesday to Thursday", "On the 1st and 15th of every month", "From the 1st to the 7th of every month", "On the last day of the month", "3 days before the last day of the month", "On the last weekday of the month", "On the weekday nearest the 15th", "On the first weekday of the month" (`1W`), "On the weekday nearest the 30th, within the month" (`nW` from the 28th on: Quartz never leaves the month), "On the last Friday of the month", "On the third Friday of the month". "Of every month" appears only when the month field is `*` | `en-days-*` |
+| Both day fields | OR: "On the 1st of the month or on Mondays". AND: the day-of-month phrase, then after the times ", if it is a Monday or Friday" | `en-days-either*`, `en-days-and-*` |
+| Frequency and days | The day phrase follows the frequency after a comma: "Every 15 minutes from 9:00 AM to 5:45 PM, every weekday" | `en-days-frequency-*` |
+| Months, years | Last, in that order: ", in January and July", ", from March to June", ", in 2027 only", ", from 2026 to 2028", ", in 2026, 2028 and 2030". A `*` year, or a range covering every year the dialect allows, is left out and reads ", every year" with `verbose` | `en-months-*`, `en-years-*` |
+| Macros | The expansion: `@daily` and `@midnight` "Every day at midnight", `@hourly` "Every hour, on the hour", `@weekly` "Every Sunday at midnight", `@monthly` "On the 1st of every month at midnight", `@yearly` and `@annually` "On January 1st at midnight"; `@reboot` is "At startup" | `en-macro-*` |
+| Intervals | The amounts as written, zero amounts left out: "Every 1 hour and 30 minutes", "Every 90 seconds", "Every hour", `rate(1 day)` "Every day". The runtime truncates `@every` to whole seconds with a floor of one, so when the written amounts are not exactly a positive whole number of seconds the seconds it really runs at are read in the largest of hours, minutes and seconds that divides them ("@every 100ms" is "Every second", "@every 1m500ms" is "Every minute") | `en-interval-*` |
+| Verbose | Shows the seconds, appends the timezone (", Europe/London time", ", UTC"), ", every year" when the schedule has a year field that allows every year (nothing for a schedule with no year field; a restricted year range appears with or without `verbose`), and for an interval ", counted from when the schedule starts". "Never" and "At startup" get no timezone | `en-verbose-*` |
+
+Lists read "A", "A and B", "A, B and C", and are never shortened. A combination none of the rules above
+covers is described field by field and is still correct, if less elegant. The property tests check that
+every schedule gets a sentence.
+
+### Locales
+
+`fr.json` covers every case in `en.json` (and a few more) with French words:
+the same decisions, the 24-hour clock by default (`2 h 00`, `14 h 30`, `2 h 00 min 30 s`), lower-case
+day and month names, "1er" for the first day of a month and plain numbers elsewhere, and masculine
+ordinals for `#n` ("le troisième vendredi du mois").
+
+`en-x-piglatin.json` is the English sentence with a word transform applied to each part's text; spans
+do not change. A word is a maximal run of ASCII letters that is not adjacent to a digit; everything else
+is left alone. A word starting with a vowel (`a e i o u`, either case) gets `way` appended. Otherwise
+the leading consonants up to the first vowel (`y` is a vowel except as the first letter) move to the end,
+followed by `ay`, the new first letter upper-cased when the original was; a word with no vowel gets `ay`.
+So "Every Monday at 2:00 AM" is "Everyway Ondaymay atway 2:00 AMway".
+
+### The `review` flag
+
+Describe cases carry `provenance.kind: "spec"`: the wording is defined here, not observed on a platform.
+`provenance.review` (`needs-fluent-check` or `fluent-checked`) marks translated wording. **Every French
+case is `needs-fluent-check`**: the phrasing is a draft that no fluent speaker has checked, so a port
+should not offer French as final until the flag has been moved to `fluent-checked`, and a corrected
+phrase is a change to the case, then the code. The English and Pig Latin cases have no `review`.
 
 ## Provenance
 

@@ -10,3 +10,4 @@ export const parse = core.parse;
 export const next = core.next;
 export const prev = core.prev;
 export const matches = core.matches;
+export const describe = core.describe;

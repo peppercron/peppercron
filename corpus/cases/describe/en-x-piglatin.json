@@ -1,0 +1,303 @@
+[
+  {
+    "id": "pl-time-0200",
+    "input": "0 2 * * *",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway ayday atway 2:00 AMway", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway ayday ", "span": null }, { "text": "atway 2:00 AMway", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day" }
+  },
+  {
+    "id": "pl-time-24h",
+    "input": "0 14 * * *",
+    "options": { "dialect": "vixie", "use24h": true, "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway ayday atway 14:00", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway ayday ", "span": null }, { "text": "atway 14:00", "span": [0, 4] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day" }
+  },
+  {
+    "id": "pl-time-quartz-seconds",
+    "input": "30 0 2 * * ?",
+    "options": { "dialect": "quartz", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway ayday atway 2:00:30 AMway", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway ayday ", "span": null }, { "text": "atway 2:00:30 AMway", "span": [0, 6] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day" }
+  },
+  {
+    "id": "pl-freq-every-15-minutes",
+    "input": "*/15 * * * *",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway 15 inutesmay", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway 15 inutesmay", "span": [0, 4] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "pl-freq-kubernetes-offset-step",
+    "input": "5/15 * * * *",
+    "options": { "dialect": "kubernetes", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway ourhay atway inutesmay 5, 20, 35 andway 50 astpay", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway ourhay ", "span": null }, { "text": "atway inutesmay 5, 20, 35 andway 50 astpay", "span": [0, 4] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency, a step with an offset is listed" }
+  },
+  {
+    "id": "pl-days-weekdays",
+    "input": "0 0 * * 1-5",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway eekdayway atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway eekdayway", "span": [8, 11] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "pl-days-dom-list",
+    "input": "0 0 1,15 * *",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Onway ethay 1st andway 15th ofway everyway onthmay atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Onway ethay 1st andway 15th", "span": [4, 8] }, { "text": " ofway everyway onthmay ", "span": null }, { "text": "atway idnightmay", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "pl-days-either",
+    "input": "0 0 1 * 1",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Onway ethay 1st ofway ethay onthmay orway onway Ondaysmay atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Onway ethay 1st", "span": [4, 5] }, { "text": " ofway ethay onthmay orway ", "span": null }, { "text": "onway Ondaysmay", "span": [8, 9] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, two restricted day fields are OR in vixie" }
+  },
+  {
+    "id": "pl-days-quartz-last-day",
+    "input": "0 0 0 L * ?",
+    "options": { "dialect": "quartz", "locale": "en-x-piglatin" },
+    "expect": { "text": "Onway ethay astlay ayday ofway ethay onthmay atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Onway ethay astlay ayday ofway ethay onthmay", "span": [6, 7] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "pl-days-quartz-before-last-day",
+    "input": "0 0 0 L-3 * ?",
+    "options": { "dialect": "quartz", "locale": "en-x-piglatin" },
+    "expect": { "text": "3 aysday eforebay ethay astlay ayday ofway ethay onthmay atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "3 aysday eforebay ethay astlay ayday ofway ethay onthmay", "span": [6, 9] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "pl-days-quartz-last-weekday",
+    "input": "0 0 0 LW * ?",
+    "options": { "dialect": "quartz", "locale": "en-x-piglatin" },
+    "expect": { "text": "Onway ethay astlay eekdayway ofway ethay onthmay atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Onway ethay astlay eekdayway ofway ethay onthmay", "span": [6, 8] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "pl-days-quartz-nearest-weekday",
+    "input": "0 0 0 15W * ?",
+    "options": { "dialect": "quartz", "locale": "en-x-piglatin" },
+    "expect": { "text": "Onway ethay eekdayway earestnay ethay 15th atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Onway ethay eekdayway earestnay ethay 15th", "span": [6, 9] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "pl-days-quartz-last-friday",
+    "input": "0 0 0 ? * 6L",
+    "options": { "dialect": "quartz", "locale": "en-x-piglatin" },
+    "expect": { "text": "Onway ethay astlay Idayfray ofway ethay onthmay atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Onway ethay astlay Idayfray ofway ethay onthmay", "span": [10, 12] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "pl-days-quartz-third-friday",
+    "input": "0 0 0 ? * 6#3",
+    "options": { "dialect": "quartz", "locale": "en-x-piglatin" },
+    "expect": { "text": "Onway ethay irdthay Idayfray ofway ethay onthmay atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Onway ethay irdthay Idayfray ofway ethay onthmay", "span": [10, 13] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "pl-days-date",
+    "input": "0 0 1 1 *",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Onway Anuaryjay 1st atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Onway Anuaryjay 1st", "span": [4, 7] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, a single day and month read as a date" }
+  },
+  {
+    "id": "pl-months-list",
+    "input": "0 0 1 1,4,7,10 *",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Onway ethay 1st atway idnightmay, inway Anuaryjay, Aprilway, Ulyjay andway Octoberway", "locale": "en-x-piglatin", "parts": [{ "text": "Onway ethay 1st", "span": [4, 5] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [0, 3] }, { "text": ", ", "span": null }, { "text": "inway Anuaryjay, Aprilway, Ulyjay andway Octoberway", "span": [6, 14] }] },
+    "provenance": { "kind": "spec", "source": "describe design: months" }
+  },
+  {
+    "id": "pl-years-aws-range",
+    "input": "cron(0 12 * * ? 2026-2028)",
+    "options": { "dialect": "aws", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway ayday atway oonnay, omfray 2026 otay 2028", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway ayday ", "span": null }, { "text": "atway oonnay", "span": [5, 9] }, { "text": ", ", "span": null }, { "text": "omfray 2026 otay 2028", "span": [16, 25] }] },
+    "provenance": { "kind": "spec", "source": "describe design: years" }
+  },
+  {
+    "id": "pl-days-frequency-and",
+    "input": "0 0 */2 13 * 6",
+    "options": { "dialect": "quartz", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway 2 ourshay, onway ethay ourhay, onway ethay 13th ofway everyway onthmay, ifway itway isway away Idayfray", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway 2 ourshay", "span": [4, 7] }, { "text": ", ", "span": null }, { "text": "onway ethay ourhay", "span": [0, 3] }, { "text": ", ", "span": null }, { "text": "onway ethay 13th", "span": [8, 10] }, { "text": " ofway everyway onthmay, ", "span": null }, { "text": "ifway itway isway away Idayfray", "span": [13, 14] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, in frequency schedules the day phrase follows the time phrase" }
+  },
+  {
+    "id": "pl-macro-yearly",
+    "input": "@yearly",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Onway Anuaryjay 1st atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Onway Anuaryjay 1st", "span": [0, 7] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [0, 7] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "pl-macro-annually",
+    "input": "@annually",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Onway Anuaryjay 1st atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Onway Anuaryjay 1st", "span": [0, 9] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [0, 9] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "pl-macro-monthly",
+    "input": "@monthly",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Onway ethay 1st ofway everyway onthmay atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Onway ethay 1st", "span": [0, 8] }, { "text": " ofway everyway onthmay ", "span": null }, { "text": "atway idnightmay", "span": [0, 8] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "pl-macro-weekly",
+    "input": "@weekly",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway Undaysay atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway Undaysay", "span": [0, 7] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [0, 7] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "pl-macro-daily",
+    "input": "@daily",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway ayday atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway ayday ", "span": null }, { "text": "atway idnightmay", "span": [0, 6] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "pl-macro-midnight",
+    "input": "@midnight",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway ayday atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway ayday ", "span": null }, { "text": "atway idnightmay", "span": [0, 9] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "pl-macro-hourly",
+    "input": "@hourly",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway ourhay, onway ethay ourhay", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway ourhay, ", "span": null }, { "text": "onway ethay ourhay", "span": [0, 7] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "pl-macro-reboot",
+    "input": "@reboot",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Atway artupstay", "locale": "en-x-piglatin", "parts": [{ "text": "Atway artupstay", "span": [0, 7] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "pl-macro-kubernetes-daily",
+    "input": "@daily",
+    "options": { "dialect": "kubernetes", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway ayday atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway ayday ", "span": null }, { "text": "atway idnightmay", "span": [0, 6] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "pl-interval-hour-minutes",
+    "input": "@every 1h30m",
+    "options": { "dialect": "kubernetes", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway 1 ourhay andway 30 inutesmay", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway 1 ourhay andway 30 inutesmay", "span": [0, 12] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "pl-interval-rate-minutes",
+    "input": "rate(5 minutes)",
+    "options": { "dialect": "aws", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway 5 inutesmay", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway 5 inutesmay", "span": [0, 15] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "pl-verbose-quartz-seconds-timezone",
+    "input": "0 0 2 * * ?",
+    "options": { "dialect": "quartz", "timezone": "Europe/London", "verbose": true, "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway ayday atway 2:00:00 AMway, Europeway/Ondonlay imetay", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway ayday ", "span": null }, { "text": "atway 2:00:00 AMway", "span": [0, 5] }, { "text": ", Europeway/Ondonlay imetay", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "pl-verbose-github-actions",
+    "input": "0 2 * * *",
+    "options": { "dialect": "github-actions", "verbose": true, "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway ayday atway 2:00 AMway, UTCway", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway ayday ", "span": null }, { "text": "atway 2:00 AMway", "span": [0, 3] }, { "text": ", UTCway", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "pl-verbose-aws-every-year",
+    "input": "cron(0 12 * * ? *)",
+    "options": { "dialect": "aws", "verbose": true, "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway ayday atway oonnay, everyway earyay, UTCway", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway ayday ", "span": null }, { "text": "atway oonnay", "span": [5, 9] }, { "text": ", everyway earyay, UTCway", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "pl-never-empty-dom",
+    "input": "0 0 5-1 * *",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Evernay", "locale": "en-x-piglatin", "parts": [{ "text": "Evernay", "span": [4, 7] }] },
+    "provenance": { "kind": "spec", "source": "describe design: an empty vixie range never matches; day fields combine as the matcher does" }
+  },
+  {
+    "id": "pl-freq-quartz-hour-wrap-weekdays",
+    "input": "0 */30 22-2 ? * 2-6",
+    "options": { "dialect": "quartz", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway 30 inutesmay uringday ethay 12 AMway, 1 AMway, 2 AMway, 10 PMay andway 11 PMay ourshay, everyway eekdayway", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway 30 inutesmay", "span": [2, 6] }, { "text": " ", "span": null }, { "text": "uringday ethay 12 AMway, 1 AMway, 2 AMway, 10 PMay andway 11 PMay ourshay", "span": [7, 11] }, { "text": ", ", "span": null }, { "text": "everyway eekdayway", "span": [16, 19] }] },
+    "provenance": { "kind": "spec", "source": "describe design: an hour range that wraps past midnight is listed unless every day matches" }
+  },
+  {
+    "id": "pl-freq-hour-wrap-list-weekdays",
+    "input": "0 0-6,22-23 * * 1-5",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway ourhay, onway ethay ourhay, uringday ethay 12 AMway, 1 AMway, 2 AMway, 3 AMway, 4 AMway, 5 AMway, 6 AMway, 10 PMay andway 11 PMay ourshay, everyway eekdayway", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway ourhay, ", "span": null }, { "text": "onway ethay ourhay", "span": [0, 1] }, { "text": ", ", "span": null }, { "text": "uringday ethay 12 AMway, 1 AMway, 2 AMway, 3 AMway, 4 AMway, 5 AMway, 6 AMway, 10 PMay andway 11 PMay ourshay", "span": [2, 11] }, { "text": ", ", "span": null }, { "text": "everyway eekdayway", "span": [16, 19] }] },
+    "provenance": { "kind": "spec", "source": "describe design: an hour range that wraps past midnight is listed unless every day matches" }
+  },
+  {
+    "id": "pl-freq-hour-wrap-day-of-month",
+    "input": "*/30 0-2,22-23 1 * *",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway 30 inutesmay uringday ethay 12 AMway, 1 AMway, 2 AMway, 10 PMay andway 11 PMay ourshay, onway ethay 1st ofway everyway onthmay", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway 30 inutesmay", "span": [0, 4] }, { "text": " ", "span": null }, { "text": "uringday ethay 12 AMway, 1 AMway, 2 AMway, 10 PMay andway 11 PMay ourshay", "span": [5, 14] }, { "text": ", ", "span": null }, { "text": "onway ethay 1st", "span": [15, 16] }, { "text": " ofway everyway onthmay", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: an hour range that wraps past midnight is listed unless every day matches" }
+  },
+  {
+    "id": "pl-freq-quartz-hour-wrap-month",
+    "input": "0 */30 22-2 * 1 ?",
+    "options": { "dialect": "quartz", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway 30 inutesmay uringday ethay 12 AMway, 1 AMway, 2 AMway, 10 PMay andway 11 PMay ourshay, inway Anuaryjay", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway 30 inutesmay", "span": [2, 6] }, { "text": " ", "span": null }, { "text": "uringday ethay 12 AMway, 1 AMway, 2 AMway, 10 PMay andway 11 PMay ourshay", "span": [7, 11] }, { "text": ", ", "span": null }, { "text": "inway Anuaryjay", "span": [14, 15] }] },
+    "provenance": { "kind": "spec", "source": "describe design: an hour range that wraps past midnight is listed unless every day matches" }
+  },
+  {
+    "id": "pl-freq-quartz-hour-wrap-year",
+    "input": "0 */30 22-2 * * ? 2027",
+    "options": { "dialect": "quartz", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway 30 inutesmay uringday ethay 12 AMway, 1 AMway, 2 AMway, 10 PMay andway 11 PMay ourshay, inway 2027 onlyway", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway 30 inutesmay", "span": [2, 6] }, { "text": " ", "span": null }, { "text": "uringday ethay 12 AMway, 1 AMway, 2 AMway, 10 PMay andway 11 PMay ourshay", "span": [7, 11] }, { "text": ", ", "span": null }, { "text": "inway 2027 onlyway", "span": [18, 22] }] },
+    "provenance": { "kind": "spec", "source": "describe design: an hour range that wraps past midnight is listed unless every day matches" }
+  },
+  {
+    "id": "pl-freq-minute-wrap",
+    "input": "0-10,50-59 9 * * *",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway ourhay atway inutesmay 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50, 51, 52, 53, 54, 55, 56, 57, 58 andway 59 astpay, omfray 9:00 AMway otay 9:59 AMway", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway ourhay ", "span": null }, { "text": "atway inutesmay 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50, 51, 52, 53, 54, 55, 56, 57, 58 andway 59 astpay", "span": [0, 10] }, { "text": ", ", "span": null }, { "text": "omfray 9:00 AMway otay 9:59 AMway", "span": [11, 12] }] },
+    "provenance": { "kind": "spec", "source": "describe design: a minute or second range is never read as wrapping" }
+  },
+  {
+    "id": "pl-freq-minute-wrap-monday",
+    "input": "0-10,50-59 * * * 1",
+    "options": { "dialect": "vixie", "locale": "en-x-piglatin" },
+    "expect": { "text": "Everyway ourhay atway inutesmay 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50, 51, 52, 53, 54, 55, 56, 57, 58 andway 59 astpay, everyway Ondaymay", "locale": "en-x-piglatin", "parts": [{ "text": "Everyway ourhay ", "span": null }, { "text": "atway inutesmay 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50, 51, 52, 53, 54, 55, 56, 57, 58 andway 59 astpay", "span": [0, 10] }, { "text": ", ", "span": null }, { "text": "everyway Ondaymay", "span": [17, 18] }] },
+    "provenance": { "kind": "spec", "source": "describe design: a minute or second range is never read as wrapping" }
+  },
+  {
+    "id": "pl-days-quartz-nearest-first",
+    "input": "0 0 0 1W * ?",
+    "options": { "dialect": "quartz", "locale": "en-x-piglatin" },
+    "expect": { "text": "Onway ethay irstfay eekdayway ofway ethay onthmay atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Onway ethay irstfay eekdayway ofway ethay onthmay", "span": [6, 8] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: nW never leaves its month" }
+  },
+  {
+    "id": "pl-days-quartz-nearest-month-end",
+    "input": "0 0 0 30W * ?",
+    "options": { "dialect": "quartz", "locale": "en-x-piglatin" },
+    "expect": { "text": "Onway ethay eekdayway earestnay ethay 30th, ithinway ethay onthmay atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Onway ethay eekdayway earestnay ethay 30th, ithinway ethay onthmay", "span": [6, 9] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: nW never leaves its month" }
+  },
+  {
+    "id": "pl-days-aws-nearest-31st",
+    "input": "cron(0 0 31W * ? *)",
+    "options": { "dialect": "aws", "locale": "en-x-piglatin" },
+    "expect": { "text": "Onway ethay eekdayway earestnay ethay 31st, ithinway ethay onthmay atway idnightmay", "locale": "en-x-piglatin", "parts": [{ "text": "Onway ethay eekdayway earestnay ethay 31st, ithinway ethay onthmay", "span": [9, 12] }, { "text": " ", "span": null }, { "text": "atway idnightmay", "span": [5, 8] }] },
+    "provenance": { "kind": "spec", "source": "describe design: nW never leaves its month" }
+  }
+]

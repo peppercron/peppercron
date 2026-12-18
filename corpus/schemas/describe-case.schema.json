@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "input", "provenance"],
+    "oneOf": [{ "required": ["expect"] }, { "required": ["expectError"] }],
+    "properties": {
+      "id": { "description": "Unique within the corpus; a runner reports failures by it.", "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "input": { "description": "The expression exactly as a user would type it. It is never trimmed or normalised before parsing, and spans index into it.", "type": "string" },
+      "options": {
+        "description": "DescribeOptions. Omitting `dialect` exercises dialect detection; omitting `timezone` means UTC; omitting `locale` means en.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "dialect": { "type": "string" },
+          "timezone": { "type": "string" },
+          "locale": { "type": "string" },
+          "use24h": { "type": "boolean" },
+          "verbose": { "type": "boolean" }
+        }
+      },
+      "expect": {
+        "description": "The whole Description describe returns, compared in full: `text`, the locale actually used and every part. Concatenating the parts' `text` gives `text`.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "locale", "parts"],
+        "properties": {
+          "text": { "type": "string" },
+          "locale": { "description": "The locale after fallback, which can differ from options.locale.", "enum": ["en", "fr", "en-x-piglatin"] },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["text", "span"],
+              "properties": {
+                "text": { "type": "string" },
+                "span": {
+                  "description": "[start, end) character offsets into `input`, as UTF-16 code units, that this phrase describes; null for joining words and for phrases about unrestricted fields.",
+                  "oneOf": [
+                    { "type": "null" },
+                    { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "expectError": {
+        "description": "The ParseError describe returns instead when the string does not parse, compared on `code` and `span`.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "span"],
+        "properties": {
+          "code": { "description": "Closed list, as in parse cases.", "enum": ["empty", "field-count", "bad-token", "out-of-range", "bad-step", "bad-range", "unknown-macro", "unknown-dialect", "bad-timezone", "bad-wrapper", "bad-interval"] },
+          "span": { "description": "[start, end) character offsets into `input`, as UTF-16 code units.", "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 }
+        }
+      },
+      "provenance": { "$ref": "#/definitions/provenance" }
+    }
+  },
+  "definitions": {
+    "provenance": {
+      "description": "Where the expected values come from. `spec` = the describe wording rules; the other kinds are as in parse-case.schema.json: `derived` = read from reference source, with `source` citing the section; `assumed` = the documentation is silent and this is the behaviour the corpus chose, `source` citing the DERIVATION entry; `captured` = recorded from a running reference implementation, with `platform` and `recording`. `review` marks translated wording a fluent speaker has not yet checked.",
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["spec", "derived", "assumed", "captured"] },
+        "source": { "type": "string" },
+        "platform": { "type": "string" },
+        "recording": { "type": "string" },
+        "review": { "enum": ["needs-fluent-check", "fluent-checked"] }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "derived" } } }, "then": { "required": ["source"] } },
+        { "if": { "properties": { "kind": { "const": "assumed" } } }, "then": { "required": ["source"] } },
+        { "if": { "properties": { "kind": { "const": "captured" } } }, "then": { "required": ["platform", "recording"] } }
+      ]
+    }
+  }
+}

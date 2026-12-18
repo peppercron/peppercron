@@ -6,6 +6,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the major version is `0`, the
 public API may still change in a minor release; each such change is listed here.
 
+## Unreleased
+
+### Added
+
+**Describing.** `describe(s, opts?)` turns a schedule, or a string it parses first, into one sentence
+in plain language, returned as `{ text, parts, locale }` and never thrown. Every part carries the
+`[start, end)` span of the expression it came from (`null` for joining words and for phrases about
+unrestricted fields), so an editor can highlight `1` in `0 2 * * 1` when the reader hovers "Monday".
+It covers every schedule the parser accepts, in all five dialects: lists and ranges, steps that do and
+do not divide their field, the day-of-month and day-of-week rule of each dialect (OR or AND, decided as
+`next` decides it), Quartz's `L`, `L-3`, `LW`, `15W`, `6L` and `6#3`, macros, intervals, and a schedule
+that can never run ("Never"). `describe` is also on `createCore(tz)`.
+
+- Options: `locale`, `use24h` (default 12-hour for `en`, 24-hour for `fr`) and `verbose` (zero seconds,
+  the timezone, and "every year" for a year field that allows every year), beside `dialect` and
+  `timezone`. An unknown locale falls back to its base language, else to English, and
+  `Description.locale` says which was used.
+- Locales: `en`, `fr` and `en-x-piglatin`, a pseudo-locale that runs the English sentence through Pig
+  Latin so untranslated text stands out. **The French wording is an unreviewed draft:** every French
+  corpus case is flagged `needs-fluent-check` until a fluent speaker has checked it.
+- The corpus gains `corpus/cases/describe/{en,fr,en-x-piglatin}.json` (319 cases), a
+  `describe-case.schema.json`, and a "Describe cases" section in `corpus/README.md` for port authors.
+  Property tests run over every dialect and locale, and a coverage test checks the corpus.
+
+### Changed
+
+- The bundle limit rises from 12 KB to 14 KB gzipped (13570 bytes with `describe`; the 0.1.0 release
+  was 7668).
+
 ## 0.1.0 — 2026-09-21
 
 First release. The parser and the run-time engine, for five dialects.

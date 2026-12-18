@@ -2,73 +2,11 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { intlTz, matches, next, parse, prev } from '../src/index';
 import type { Dialect, DstTag, Run, Schedule } from '../src/types';
+import {
+  awsExpr, dialectCases, githubExpr, intervalCase, kubernetesExpr, quartzExpr, vixieExpr,
+} from './helpers/arbitraries';
 
 const RUNS = 150;
-
-/** One cron field over [min, max]: '*', a value, a range, or a step. */
-function field(min: number, max: number): fc.Arbitrary<string> {
-  const n = fc.integer({ min, max });
-  return fc.oneof(
-    fc.constant('*'),
-    n.map(String),
-    fc.tuple(n, n).map(([a, b]) => `${Math.min(a, b)}-${Math.max(a, b)}`),
-    fc.integer({ min: 1, max: Math.max(1, max - min) }).map((step) => `*/${step}`),
-    fc.tuple(n, n).map(([a, b]) => `${a},${b}`),
-  );
-}
-
-/** Vixie writes Sunday as 0 or 7, so reversed ranges ending on Sunday are a real class (DERIVATION H3). */
-const vixieDow = fc.oneof(
-  field(0, 7),
-  fc.integer({ min: 1, max: 7 }).map((n) => `${n}-0`),
-  fc.tuple(fc.integer({ min: 1, max: 7 }), fc.integer({ min: 1, max: 7 })).map(([n, step]) => `${n}-0/${step}`),
-  fc.integer({ min: 0, max: 6 }).map((n) => `${n}-7`),
-);
-
-const vixieExpr = fc
-  .tuple(field(0, 59), field(0, 23), field(1, 31), field(1, 12), vixieDow)
-  .map((parts) => parts.join(' '));
-
-const quartzDays = fc.oneof(
-  field(1, 31).map((dom) => `${dom} MONTH ?`),
-  fc.constantFrom('L', 'LW', '15W', 'L-2').map((dom) => `${dom} MONTH ?`),
-  field(1, 7).map((dow) => `? MONTH ${dow}`),
-  fc.constantFrom('6#3', '2#1', '6L', '1L').map((dow) => `? MONTH ${dow}`),
-);
-
-const quartzExpr = fc
-  .tuple(field(0, 59), field(0, 59), field(0, 23), quartzDays, field(1, 12))
-  .map(([s, mi, h, days, month]) => `${s} ${mi} ${h} ${days.replace('MONTH', month)}`);
-
-/** A value with a step, which cronie rejects and the other four dialects read as value-max/step. */
-function stepped(min: number, max: number): fc.Arbitrary<string> {
-  return fc
-    .tuple(fc.integer({ min, max }), fc.integer({ min: 1, max: Math.max(1, max - min) }))
-    .map(([a, step]) => `${a}/${step}`);
-}
-
-const robfigField = (min: number, max: number) => fc.oneof(field(min, max), stepped(min, max), fc.constant('?'));
-const kubernetesExpr = fc
-  .tuple(robfigField(0, 59), robfigField(0, 23), robfigField(1, 31), robfigField(1, 12), robfigField(0, 6))
-  .map((parts) => parts.join(' '));
-
-const githubField = (min: number, max: number) => fc.oneof(field(min, max), stepped(min, max));
-const githubExpr = fc
-  .tuple(githubField(0, 59), githubField(0, 23), githubField(1, 31), githubField(1, 12), githubField(0, 6))
-  .map((parts) => parts.join(' '));
-
-const awsDays = fc.oneof(
-  field(1, 31).map((dom) => `${dom} MONTH ?`),
-  fc.constantFrom('L', '15W', '1W', '31W').map((dom) => `${dom} MONTH ?`),
-  field(1, 7).map((dow) => `? MONTH ${dow}`),
-  fc.constantFrom('6L', '3#2', '1#5', 'L').map((dow) => `? MONTH ${dow}`),
-);
-const awsExpr = fc
-  .tuple(githubField(0, 59), githubField(0, 23), awsDays, field(1, 12), fc.constantFrom('*', '2025-2028', '2026', '2026/1'), fc.boolean())
-  .map(([mi, h, days, month, year, wrap]) => {
-    const fields = `${mi} ${h} ${days.replace('MONTH', month)} ${year}`;
-    return wrap ? `cron(${fields})` : fields;
-  });
 
 const zone = fc.constantFrom('UTC', 'America/New_York', 'Europe/London', 'Australia/Lord_Howe', 'Asia/Kolkata', 'America/Havana');
 
@@ -82,9 +20,6 @@ function schedule(expr: string, dialect: Dialect, timezone: string): Schedule {
   return r.value;
 }
 
-const cases: [Dialect, fc.Arbitrary<string>][] = [
-  ['vixie', vixieExpr], ['kubernetes', kubernetesExpr], ['github-actions', githubExpr], ['quartz', quartzExpr], ['aws', awsExpr],
-];
 
 /**
  * Shared by the per-dialect property table below and the DST-focused block: next is ordered - equal
@@ -122,7 +57,7 @@ function assertInclusiveAgreesWithMatches(s: Schedule, start: Date): void {
   expect(hit).toBe(matches(s, start));
 }
 
-describe.each(cases)('%s properties', (dialect, exprs) => {
+describe.each(dialectCases)('%s properties', (dialect, exprs) => {
   it('next is ordered, after from, and every run matches', () => {
     fc.assert(
       fc.property(exprs, zone, from, (expr, tz, start) => {
@@ -314,11 +249,6 @@ describe('DST-focused properties', () => {
     }
   });
 });
-
-const intervalCase: fc.Arbitrary<[Dialect, string]> = fc.oneof(
-  fc.tuple(fc.integer({ min: 1, max: 72 }), fc.constantFrom('s', 'm', 'h')).map(([n, u]): [Dialect, string] => ['kubernetes', `@every ${n}${u}`]),
-  fc.tuple(fc.integer({ min: 2, max: 90 }), fc.constantFrom('minutes', 'hours', 'days')).map(([n, u]): [Dialect, string] => ['aws', `rate(${n} ${u})`]),
-);
 
 describe('interval properties', () => {
   it('runs are evenly spaced, after from, on or after the anchor, and match', () => {

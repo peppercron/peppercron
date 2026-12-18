@@ -1,0 +1,1017 @@
+[
+  {
+    "id": "en-time-0200",
+    "input": "0 2 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every day at 2:00 AM", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 2:00 AM", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day" }
+  },
+  {
+    "id": "en-time-midnight",
+    "input": "0 0 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every day at midnight", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day" }
+  },
+  {
+    "id": "en-time-noon",
+    "input": "0 12 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every day at noon", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at noon", "span": [0, 4] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day" }
+  },
+  {
+    "id": "en-time-half-past-midnight",
+    "input": "30 0 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every day at 12:30 AM", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 12:30 AM", "span": [0, 4] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day" }
+  },
+  {
+    "id": "en-time-three-hours",
+    "input": "0 9,13,17 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every day at 9:00 AM, 1:00 PM and 5:00 PM", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 9:00 AM, 1:00 PM and 5:00 PM", "span": [0, 9] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day" }
+  },
+  {
+    "id": "en-time-three-minutes",
+    "input": "5,20,47 2 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every day at 2:05 AM, 2:20 AM and 2:47 AM", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 2:05 AM, 2:20 AM and 2:47 AM", "span": [0, 9] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day" }
+  },
+  {
+    "id": "en-time-quartz-seconds",
+    "input": "30 0 2 * * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every day at 2:00:30 AM", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 2:00:30 AM", "span": [0, 6] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day" }
+  },
+  {
+    "id": "en-time-24h",
+    "input": "0 14 * * *",
+    "options": { "dialect": "vixie", "use24h": true },
+    "expect": { "text": "Every day at 14:00", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 14:00", "span": [0, 4] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day" }
+  },
+  {
+    "id": "en-time-half-past-noon",
+    "input": "30 12 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every day at 12:30 PM", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 12:30 PM", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day" }
+  },
+  {
+    "id": "en-time-two-minutes-two-hours",
+    "input": "0,30 9,17 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every day at 9:00 AM, 9:30 AM, 5:00 PM and 5:30 PM", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 9:00 AM, 9:30 AM, 5:00 PM and 5:30 PM", "span": [0, 9] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day" }
+  },
+  {
+    "id": "en-time-six-times",
+    "input": "0 1,3,5,7,9,11 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every day at 1:00 AM, 3:00 AM, 5:00 AM, 7:00 AM, 9:00 AM and 11:00 AM", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 1:00 AM, 3:00 AM, 5:00 AM, 7:00 AM, 9:00 AM and 11:00 AM", "span": [0, 14] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day, at most 6 times are listed" }
+  },
+  {
+    "id": "en-time-quartz-seconds-past-midnight",
+    "input": "30 0 0 * * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every day at 12:00:30 AM", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 12:00:30 AM", "span": [0, 6] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day, only exactly 00:00:00 is midnight" }
+  },
+  {
+    "id": "en-freq-every-minute",
+    "input": "* * * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every minute", "locale": "en", "parts": [{ "text": "Every minute", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "en-freq-every-15-minutes",
+    "input": "*/15 * * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every 15 minutes", "locale": "en", "parts": [{ "text": "Every 15 minutes", "span": [0, 4] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "en-freq-every-7-minutes",
+    "input": "*/7 * * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every 7 minutes, counting from the top of each hour", "locale": "en", "parts": [{ "text": "Every 7 minutes", "span": [0, 3] }, { "text": ", ", "span": null }, { "text": "counting from the top of each hour", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency, a step that does not divide the field" }
+  },
+  {
+    "id": "en-freq-half-past-every-hour",
+    "input": "30 * * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every hour at 30 minutes past", "locale": "en", "parts": [{ "text": "Every hour ", "span": null }, { "text": "at 30 minutes past", "span": [0, 2] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "en-freq-on-the-hour",
+    "input": "0 * * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every hour, on the hour", "locale": "en", "parts": [{ "text": "Every hour, ", "span": null }, { "text": "on the hour", "span": [0, 1] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "en-freq-every-2-hours",
+    "input": "0 */2 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every 2 hours, on the hour", "locale": "en", "parts": [{ "text": "Every 2 hours", "span": [2, 5] }, { "text": ", ", "span": null }, { "text": "on the hour", "span": [0, 1] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "en-freq-hourly-range-on-the-hour",
+    "input": "0 9-17 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every hour, on the hour, from 9:00 AM to 5:00 PM", "locale": "en", "parts": [{ "text": "Every hour, ", "span": null }, { "text": "on the hour", "span": [0, 1] }, { "text": ", ", "span": null }, { "text": "from 9:00 AM to 5:00 PM", "span": [2, 6] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "en-freq-hourly-range-half-past",
+    "input": "30 9-17 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every hour at 30 minutes past, from 9:30 AM to 5:30 PM", "locale": "en", "parts": [{ "text": "Every hour ", "span": null }, { "text": "at 30 minutes past", "span": [0, 2] }, { "text": ", ", "span": null }, { "text": "from 9:30 AM to 5:30 PM", "span": [3, 7] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "en-freq-15-minutes-hour-range",
+    "input": "*/15 9-17 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every 15 minutes from 9:00 AM to 5:45 PM", "locale": "en", "parts": [{ "text": "Every 15 minutes", "span": [0, 4] }, { "text": " ", "span": null }, { "text": "from 9:00 AM to 5:45 PM", "span": [5, 9] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency, a range reads as its real first and last runs" }
+  },
+  {
+    "id": "en-freq-every-minute-hour-range",
+    "input": "* 9-17 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every minute from 9:00 AM to 5:59 PM", "locale": "en", "parts": [{ "text": "Every minute ", "span": null }, { "text": "from 9:00 AM to 5:59 PM", "span": [2, 6] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "en-freq-15-minutes-every-2-hours",
+    "input": "*/15 */2 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every 15 minutes, every 2 hours", "locale": "en", "parts": [{ "text": "Every 15 minutes", "span": [0, 4] }, { "text": ", ", "span": null }, { "text": "every 2 hours", "span": [5, 8] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "en-freq-15-minutes-hour-list",
+    "input": "*/15 9,13,17 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every 15 minutes during the 9 AM, 1 PM and 5 PM hours", "locale": "en", "parts": [{ "text": "Every 15 minutes", "span": [0, 4] }, { "text": " ", "span": null }, { "text": "during the 9 AM, 1 PM and 5 PM hours", "span": [5, 12] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "en-freq-minute-range",
+    "input": "10-20 * * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every hour at minutes 10 to 20 past", "locale": "en", "parts": [{ "text": "Every hour ", "span": null }, { "text": "at minutes 10 to 20 past", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "en-freq-quartz-every-10-seconds",
+    "input": "*/10 * * * * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every 10 seconds", "locale": "en", "parts": [{ "text": "Every 10 seconds", "span": [0, 4] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "en-freq-quartz-10-seconds-in-minute-5",
+    "input": "*/10 5 * * * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every 10 seconds during minute 5 of every hour", "locale": "en", "parts": [{ "text": "Every 10 seconds", "span": [0, 4] }, { "text": " ", "span": null }, { "text": "during minute 5", "span": [5, 6] }, { "text": " of every hour", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "en-freq-quartz-every-7-seconds",
+    "input": "*/7 * * * * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every 7 seconds, counting from the top of each minute", "locale": "en", "parts": [{ "text": "Every 7 seconds", "span": [0, 3] }, { "text": ", ", "span": null }, { "text": "counting from the top of each minute", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency, a step that does not divide the field" }
+  },
+  {
+    "id": "en-freq-listed-quarter-hours",
+    "input": "0,15,30,45 * * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every 15 minutes", "locale": "en", "parts": [{ "text": "Every 15 minutes", "span": [0, 10] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency; the same set reads the same however it is written" }
+  },
+  {
+    "id": "en-freq-quartz-hour-range-past-midnight",
+    "input": "0 */30 22-2 * * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every 30 minutes from 10:00 PM to 2:30 AM", "locale": "en", "parts": [{ "text": "Every 30 minutes", "span": [2, 6] }, { "text": " ", "span": null }, { "text": "from 10:00 PM to 2:30 AM", "span": [7, 11] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency, an hour range that wraps past midnight" }
+  },
+  {
+    "id": "en-freq-kubernetes-offset-step",
+    "input": "5/15 * * * *",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every hour at minutes 5, 20, 35 and 50 past", "locale": "en", "parts": [{ "text": "Every hour ", "span": null }, { "text": "at minutes 5, 20, 35 and 50 past", "span": [0, 4] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency, a step with an offset is listed" }
+  },
+  {
+    "id": "en-freq-seven-hours-listed",
+    "input": "0 1,3,5,7,9,11,13 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every hour, on the hour, during the 1 AM, 3 AM, 5 AM, 7 AM, 9 AM, 11 AM and 1 PM hours", "locale": "en", "parts": [{ "text": "Every hour, ", "span": null }, { "text": "on the hour", "span": [0, 1] }, { "text": ", ", "span": null }, { "text": "during the 1 AM, 3 AM, 5 AM, 7 AM, 9 AM, 11 AM and 1 PM hours", "span": [2, 17] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day, more than 6 times is a frequency" }
+  },
+  {
+    "id": "en-time-every-5th-hour-listed",
+    "input": "0 */5 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every day at midnight, 5:00 AM, 10:00 AM, 3:00 PM and 8:00 PM", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at midnight, 5:00 AM, 10:00 AM, 3:00 PM and 8:00 PM", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: time of day, 5 runs is at most 6 so the times are listed" }
+  },
+  {
+    "id": "en-freq-30-minutes-every-5-hours",
+    "input": "*/30 */5 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every 30 minutes, every 5 hours, counting from midnight", "locale": "en", "parts": [{ "text": "Every 30 minutes", "span": [0, 4] }, { "text": ", ", "span": null }, { "text": "every 5 hours", "span": [5, 8] }, { "text": ", ", "span": null }, { "text": "counting from midnight", "span": [5, 8] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency, a step that does not divide the field" }
+  },
+  {
+    "id": "en-freq-quartz-5-minutes-at-seconds",
+    "input": "30 */5 * * * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every 5 minutes at 30 seconds past", "locale": "en", "parts": [{ "text": "Every 5 minutes", "span": [3, 6] }, { "text": " ", "span": null }, { "text": "at 30 seconds past", "span": [0, 2] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "en-freq-quartz-second-range",
+    "input": "10-20 * * * * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every minute at seconds 10 to 20 past", "locale": "en", "parts": [{ "text": "Every minute ", "span": null }, { "text": "at seconds 10 to 20 past", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency" }
+  },
+  {
+    "id": "en-freq-minute-range-every-2-hours",
+    "input": "10-20 */2 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every 2 hours at minutes 10 to 20 past", "locale": "en", "parts": [{ "text": "Every 2 hours", "span": [6, 9] }, { "text": " ", "span": null }, { "text": "at minutes 10 to 20 past", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency, a range or list inside a coarser step runs only on that step" }
+  },
+  {
+    "id": "en-freq-minute-list-every-2-hours",
+    "input": "5,35 */2 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every 2 hours at minutes 5 and 35 past", "locale": "en", "parts": [{ "text": "Every 2 hours", "span": [5, 8] }, { "text": " ", "span": null }, { "text": "at minutes 5 and 35 past", "span": [0, 4] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency, a range or list inside a coarser step runs only on that step" }
+  },
+  {
+    "id": "en-freq-quartz-second-range-every-5-minutes",
+    "input": "10-20 */5 * * * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every 5 minutes at seconds 10 to 20 past", "locale": "en", "parts": [{ "text": "Every 5 minutes", "span": [6, 9] }, { "text": " ", "span": null }, { "text": "at seconds 10 to 20 past", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency, a range or list inside a coarser step runs only on that step" }
+  },
+  {
+    "id": "en-freq-quartz-minute-range-every-5-hours",
+    "input": "0 10-20 0/5 * * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every 5 hours at minutes 10 to 20 past, counting from midnight", "locale": "en", "parts": [{ "text": "Every 5 hours", "span": [8, 11] }, { "text": " ", "span": null }, { "text": "at minutes 10 to 20 past", "span": [0, 7] }, { "text": ", ", "span": null }, { "text": "counting from midnight", "span": [8, 11] }] },
+    "provenance": { "kind": "spec", "source": "describe design: frequency, a range or list inside a coarser step runs only on that step" }
+  },
+  {
+    "id": "en-days-monday",
+    "input": "0 0 * * 1",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every Monday at midnight", "locale": "en", "parts": [{ "text": "Every Monday", "span": [8, 9] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "en-days-weekdays",
+    "input": "0 0 * * 1-5",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every weekday at midnight", "locale": "en", "parts": [{ "text": "Every weekday", "span": [8, 11] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "en-days-weekends",
+    "input": "0 0 * * 0,6",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "At weekends at midnight", "locale": "en", "parts": [{ "text": "At weekends", "span": [8, 11] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "en-days-dow-list",
+    "input": "0 0 * * 1,3,5",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On Monday, Wednesday and Friday at midnight", "locale": "en", "parts": [{ "text": "On Monday, Wednesday and Friday", "span": [8, 13] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "en-days-dow-range",
+    "input": "0 0 * * 2-4",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "From Tuesday to Thursday at midnight", "locale": "en", "parts": [{ "text": "From Tuesday to Thursday", "span": [8, 11] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "en-days-dow-step-listed",
+    "input": "0 0 * * */2",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On Sunday, Tuesday, Thursday and Saturday at midnight", "locale": "en", "parts": [{ "text": "On Sunday, Tuesday, Thursday and Saturday", "span": [8, 11] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, day-of-week steps are listed as days" }
+  },
+  {
+    "id": "en-days-dom-single",
+    "input": "0 0 1 * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On the 1st of every month at midnight", "locale": "en", "parts": [{ "text": "On the 1st", "span": [4, 5] }, { "text": " of every month ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "en-days-dom-list",
+    "input": "0 0 1,15 * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On the 1st and 15th of every month at midnight", "locale": "en", "parts": [{ "text": "On the 1st and 15th", "span": [4, 8] }, { "text": " of every month ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "en-days-dom-range",
+    "input": "0 0 1-7 * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "From the 1st to the 7th of every month at midnight", "locale": "en", "parts": [{ "text": "From the 1st to the 7th", "span": [4, 7] }, { "text": " of every month ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "en-days-dom-step-listed",
+    "input": "0 0 */10 * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On the 1st, 11th, 21st and 31st of every month at midnight", "locale": "en", "parts": [{ "text": "On the 1st, 11th, 21st and 31st", "span": [4, 8] }, { "text": " of every month ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, day-of-month steps are listed" }
+  },
+  {
+    "id": "en-days-either",
+    "input": "0 0 1 * 1",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On the 1st of the month or on Mondays at midnight", "locale": "en", "parts": [{ "text": "On the 1st", "span": [4, 5] }, { "text": " of the month or ", "span": null }, { "text": "on Mondays", "span": [8, 9] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, two restricted day fields are OR in vixie" }
+  },
+  {
+    "id": "en-days-quartz-last-day",
+    "input": "0 0 0 L * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "On the last day of the month at midnight", "locale": "en", "parts": [{ "text": "On the last day of the month", "span": [6, 7] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "en-days-quartz-before-last-day",
+    "input": "0 0 0 L-3 * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "3 days before the last day of the month at midnight", "locale": "en", "parts": [{ "text": "3 days before the last day of the month", "span": [6, 9] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "en-days-quartz-last-weekday",
+    "input": "0 0 0 LW * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "On the last weekday of the month at midnight", "locale": "en", "parts": [{ "text": "On the last weekday of the month", "span": [6, 8] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "en-days-quartz-nearest-weekday",
+    "input": "0 0 0 15W * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "On the weekday nearest the 15th at midnight", "locale": "en", "parts": [{ "text": "On the weekday nearest the 15th", "span": [6, 9] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "en-days-quartz-last-friday",
+    "input": "0 0 0 ? * 6L",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "On the last Friday of the month at midnight", "locale": "en", "parts": [{ "text": "On the last Friday of the month", "span": [10, 12] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "en-days-quartz-third-friday",
+    "input": "0 0 0 ? * 6#3",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "On the third Friday of the month at midnight", "locale": "en", "parts": [{ "text": "On the third Friday of the month", "span": [10, 13] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days" }
+  },
+  {
+    "id": "en-days-quartz-day-and-last-day",
+    "input": "0 0 12 1,L * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "On the 1st and on the last day of the month at noon", "locale": "en", "parts": [{ "text": "On the 1st and on the last day of the month", "span": [7, 10] }, { "text": " ", "span": null }, { "text": "at noon", "span": [0, 6] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, a field with several terms reads each" }
+  },
+  {
+    "id": "en-days-star-rule-and",
+    "input": "0 0 */2 * 1",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On the 1st, 3rd, 5th, 7th, 9th, 11th, 13th, 15th, 17th, 19th, 21st, 23rd, 25th, 27th, 29th and 31st of every month at midnight, if it is a Monday", "locale": "en", "parts": [{ "text": "On the 1st, 3rd, 5th, 7th, 9th, 11th, 13th, 15th, 17th, 19th, 21st, 23rd, 25th, 27th, 29th and 31st", "span": [4, 7] }, { "text": " of every month ", "span": null }, { "text": "at midnight", "span": [0, 3] }, { "text": ", ", "span": null }, { "text": "if it is a Monday", "span": [10, 11] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, a day field starting with * makes the pair AND in vixie" }
+  },
+  {
+    "id": "en-days-kubernetes-step-is-or",
+    "input": "0 0 */2 * 1",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "On the 1st, 3rd, 5th, 7th, 9th, 11th, 13th, 15th, 17th, 19th, 21st, 23rd, 25th, 27th, 29th and 31st of the month or on Mondays at midnight", "locale": "en", "parts": [{ "text": "On the 1st, 3rd, 5th, 7th, 9th, 11th, 13th, 15th, 17th, 19th, 21st, 23rd, 25th, 27th, 29th and 31st", "span": [4, 7] }, { "text": " of the month or ", "span": null }, { "text": "on Mondays", "span": [10, 11] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, a stepped * is not a star in kubernetes, so the pair is OR" }
+  },
+  {
+    "id": "en-days-or-with-full-side",
+    "input": "0 0 1 * 0-6",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every day at midnight", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, OR with a side that covers every day" }
+  },
+  {
+    "id": "en-days-quartz-weekdays",
+    "input": "0 0 12 ? * 2-6",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every weekday at noon", "locale": "en", "parts": [{ "text": "Every weekday", "span": [11, 14] }, { "text": " ", "span": null }, { "text": "at noon", "span": [0, 6] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, the same set reads the same however it is written" }
+  },
+  {
+    "id": "en-days-named-weekdays",
+    "input": "0 9 * * MON-FRI",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every weekday at 9:00 AM", "locale": "en", "parts": [{ "text": "Every weekday", "span": [8, 15] }, { "text": " ", "span": null }, { "text": "at 9:00 AM", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, the same set reads the same however it is written" }
+  },
+  {
+    "id": "en-days-and-list",
+    "input": "0 0 0 13 * 2,6",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "On the 13th of every month at midnight, if it is a Monday or Friday", "locale": "en", "parts": [{ "text": "On the 13th", "span": [6, 8] }, { "text": " of every month ", "span": null }, { "text": "at midnight", "span": [0, 5] }, { "text": ", ", "span": null }, { "text": "if it is a Monday or Friday", "span": [11, 14] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, both day fields restricted is AND in quartz" }
+  },
+  {
+    "id": "en-days-and-range",
+    "input": "0 0 0 13 * 3-5",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "On the 13th of every month at midnight, if it is a Tuesday, Wednesday or Thursday", "locale": "en", "parts": [{ "text": "On the 13th", "span": [6, 8] }, { "text": " of every month ", "span": null }, { "text": "at midnight", "span": [0, 5] }, { "text": ", ", "span": null }, { "text": "if it is a Tuesday, Wednesday or Thursday", "span": [11, 14] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, both day fields restricted is AND in quartz" }
+  },
+  {
+    "id": "en-days-and-weekday",
+    "input": "0 0 0 1 * 2-6",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "On the 1st of every month at midnight, if it is a weekday", "locale": "en", "parts": [{ "text": "On the 1st", "span": [6, 7] }, { "text": " of every month ", "span": null }, { "text": "at midnight", "span": [0, 5] }, { "text": ", ", "span": null }, { "text": "if it is a weekday", "span": [10, 13] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, both day fields restricted is AND in quartz" }
+  },
+  {
+    "id": "en-days-either-list",
+    "input": "0 0 1 * 1,5",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On the 1st of the month or on Monday and Friday at midnight", "locale": "en", "parts": [{ "text": "On the 1st", "span": [4, 5] }, { "text": " of the month or ", "span": null }, { "text": "on Monday and Friday", "span": [8, 11] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, two restricted day fields are OR in vixie" }
+  },
+  {
+    "id": "en-days-either-with-month",
+    "input": "0 0 1 6 1",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On the 1st or on Mondays at midnight, in June", "locale": "en", "parts": [{ "text": "On the 1st", "span": [4, 5] }, { "text": " or ", "span": null }, { "text": "on Mondays", "span": [8, 9] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }, { "text": ", ", "span": null }, { "text": "in June", "span": [6, 7] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, a restricted month follows as its own phrase" }
+  },
+  {
+    "id": "en-days-date",
+    "input": "0 0 1 1 *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On January 1st at midnight", "locale": "en", "parts": [{ "text": "On January 1st", "span": [4, 7] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, a single day and month read as a date" }
+  },
+  {
+    "id": "en-days-quartz-date",
+    "input": "0 0 0 25 12 ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "On December 25th at midnight", "locale": "en", "parts": [{ "text": "On December 25th", "span": [6, 11] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, a single day and month read as a date" }
+  },
+  {
+    "id": "en-days-dom-with-months",
+    "input": "0 0 1 1,7 *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On the 1st at midnight, in January and July", "locale": "en", "parts": [{ "text": "On the 1st", "span": [4, 5] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }, { "text": ", ", "span": null }, { "text": "in January and July", "span": [6, 9] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, a restricted month follows as its own phrase" }
+  },
+  {
+    "id": "en-days-frequency-weekdays",
+    "input": "*/15 9-17 * * 1-5",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every 15 minutes from 9:00 AM to 5:45 PM, every weekday", "locale": "en", "parts": [{ "text": "Every 15 minutes", "span": [0, 4] }, { "text": " ", "span": null }, { "text": "from 9:00 AM to 5:45 PM", "span": [5, 9] }, { "text": ", ", "span": null }, { "text": "every weekday", "span": [14, 17] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, in frequency schedules the day phrase follows the time phrase" }
+  },
+  {
+    "id": "en-days-frequency-dom",
+    "input": "*/15 * 1 * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every 15 minutes, on the 1st of every month", "locale": "en", "parts": [{ "text": "Every 15 minutes", "span": [0, 4] }, { "text": ", ", "span": null }, { "text": "on the 1st", "span": [7, 8] }, { "text": " of every month", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, in frequency schedules the day phrase follows the time phrase" }
+  },
+  {
+    "id": "en-days-frequency-date",
+    "input": "*/30 * 1 1 *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every 30 minutes, on January 1st", "locale": "en", "parts": [{ "text": "Every 30 minutes", "span": [0, 4] }, { "text": ", ", "span": null }, { "text": "on January 1st", "span": [7, 10] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, in frequency schedules the day phrase follows the time phrase" }
+  },
+  {
+    "id": "en-days-frequency-either",
+    "input": "0 */2 13 * 5",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every 2 hours, on the hour, on the 13th of the month or on Fridays", "locale": "en", "parts": [{ "text": "Every 2 hours", "span": [2, 5] }, { "text": ", ", "span": null }, { "text": "on the hour", "span": [0, 1] }, { "text": ", ", "span": null }, { "text": "on the 13th", "span": [6, 8] }, { "text": " of the month or ", "span": null }, { "text": "on Fridays", "span": [11, 12] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, in frequency schedules the day phrase follows the time phrase" }
+  },
+  {
+    "id": "en-days-frequency-and",
+    "input": "0 0 */2 13 * 6",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every 2 hours, on the hour, on the 13th of every month, if it is a Friday", "locale": "en", "parts": [{ "text": "Every 2 hours", "span": [4, 7] }, { "text": ", ", "span": null }, { "text": "on the hour", "span": [0, 3] }, { "text": ", ", "span": null }, { "text": "on the 13th", "span": [8, 10] }, { "text": " of every month, ", "span": null }, { "text": "if it is a Friday", "span": [13, 14] }] },
+    "provenance": { "kind": "spec", "source": "describe design: days, in frequency schedules the day phrase follows the time phrase" }
+  },
+  {
+    "id": "en-months-range",
+    "input": "0 0 1 3-6 *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On the 1st at midnight, from March to June", "locale": "en", "parts": [{ "text": "On the 1st", "span": [4, 5] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }, { "text": ", ", "span": null }, { "text": "from March to June", "span": [6, 9] }] },
+    "provenance": { "kind": "spec", "source": "describe design: months" }
+  },
+  {
+    "id": "en-months-list",
+    "input": "0 0 1 1,4,7,10 *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On the 1st at midnight, in January, April, July and October", "locale": "en", "parts": [{ "text": "On the 1st", "span": [4, 5] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }, { "text": ", ", "span": null }, { "text": "in January, April, July and October", "span": [6, 14] }] },
+    "provenance": { "kind": "spec", "source": "describe design: months" }
+  },
+  {
+    "id": "en-months-step-listed",
+    "input": "0 0 1 */3 *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On the 1st at midnight, in January, April, July and October", "locale": "en", "parts": [{ "text": "On the 1st", "span": [4, 5] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }, { "text": ", ", "span": null }, { "text": "in January, April, July and October", "span": [6, 9] }] },
+    "provenance": { "kind": "spec", "source": "describe design: months, steps are listed" }
+  },
+  {
+    "id": "en-months-with-weekday",
+    "input": "0 0 * 1 1",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every Monday at midnight, in January", "locale": "en", "parts": [{ "text": "Every Monday", "span": [8, 9] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }, { "text": ", ", "span": null }, { "text": "in January", "span": [6, 7] }] },
+    "provenance": { "kind": "spec", "source": "describe design: months" }
+  },
+  {
+    "id": "en-years-quartz-single",
+    "input": "0 0 12 * * ? 2027",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every day at noon, in 2027 only", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at noon", "span": [0, 6] }, { "text": ", ", "span": null }, { "text": "in 2027 only", "span": [13, 17] }] },
+    "provenance": { "kind": "spec", "source": "describe design: years" }
+  },
+  {
+    "id": "en-years-aws-range",
+    "input": "cron(0 12 * * ? 2026-2028)",
+    "options": { "dialect": "aws" },
+    "expect": { "text": "Every day at noon, from 2026 to 2028", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at noon", "span": [5, 9] }, { "text": ", ", "span": null }, { "text": "from 2026 to 2028", "span": [16, 25] }] },
+    "provenance": { "kind": "spec", "source": "describe design: years" }
+  },
+  {
+    "id": "en-years-quartz-list",
+    "input": "0 0 12 * * ? 2026,2028,2030",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every day at noon, in 2026, 2028 and 2030", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at noon", "span": [0, 6] }, { "text": ", ", "span": null }, { "text": "in 2026, 2028 and 2030", "span": [13, 27] }] },
+    "provenance": { "kind": "spec", "source": "describe design: years" }
+  },
+  {
+    "id": "en-years-aws-star-omitted",
+    "input": "cron(0 12 * * ? *)",
+    "options": { "dialect": "aws" },
+    "expect": { "text": "Every day at noon", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at noon", "span": [5, 9] }] },
+    "provenance": { "kind": "spec", "source": "describe design: years, a year field that is * is omitted" }
+  },
+  {
+    "id": "en-years-quartz-full-range-omitted",
+    "input": "0 0 12 * * ? 1970-2099",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every day at noon", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at noon", "span": [0, 6] }] },
+    "provenance": { "kind": "spec", "source": "describe design: years, a range that covers every year the dialect allows is omitted" }
+  },
+  {
+    "id": "en-years-frequency",
+    "input": "0 */5 * ? * 2 2027",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every 5 minutes, every Monday, in 2027 only", "locale": "en", "parts": [{ "text": "Every 5 minutes", "span": [2, 5] }, { "text": ", ", "span": null }, { "text": "every Monday", "span": [12, 13] }, { "text": ", ", "span": null }, { "text": "in 2027 only", "span": [14, 18] }] },
+    "provenance": { "kind": "spec", "source": "describe design: months, then years, come last" }
+  },
+  {
+    "id": "en-never-empty-dom",
+    "input": "0 0 5-1 * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Never", "locale": "en", "parts": [{ "text": "Never", "span": [4, 7] }] },
+    "provenance": { "kind": "spec", "source": "describe design: an empty vixie range never matches; day fields combine as the matcher does" }
+  },
+  {
+    "id": "en-never-or-drops-empty-dom",
+    "input": "0 0 5-1 * 1",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every Monday at midnight", "locale": "en", "parts": [{ "text": "Every Monday", "span": [10, 11] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: an empty vixie range never matches; day fields combine as the matcher does" }
+  },
+  {
+    "id": "en-never-or-drops-empty-dow",
+    "input": "0 0 1 * 5-1",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On the 1st of every month at midnight", "locale": "en", "parts": [{ "text": "On the 1st", "span": [4, 5] }, { "text": " of every month ", "span": null }, { "text": "at midnight", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: an empty vixie range never matches; day fields combine as the matcher does" }
+  },
+  {
+    "id": "en-never-and-empty-dow",
+    "input": "0 0 */2 * 5-1",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Never", "locale": "en", "parts": [{ "text": "Never", "span": [10, 13] }] },
+    "provenance": { "kind": "spec", "source": "describe design: an empty vixie range never matches; day fields combine as the matcher does" }
+  },
+  {
+    "id": "en-never-frequency-empty-dom",
+    "input": "*/5 * 5-1 * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Never", "locale": "en", "parts": [{ "text": "Never", "span": [6, 9] }] },
+    "provenance": { "kind": "spec", "source": "describe design: an empty vixie range never matches; day fields combine as the matcher does" }
+  },
+  {
+    "id": "en-never-empty-minute",
+    "input": "5-1 * * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Never", "locale": "en", "parts": [{ "text": "Never", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: an empty vixie range never matches; day fields combine as the matcher does" }
+  },
+  {
+    "id": "en-error-out-of-range",
+    "input": "61 * * * *",
+    "options": { "dialect": "vixie" },
+    "expectError": { "code": "out-of-range", "span": [0, 2] },
+    "provenance": { "kind": "spec", "source": "describe design: API, errors come from parse" }
+  },
+  {
+    "id": "en-locale-falls-back",
+    "input": "0 2 * * *",
+    "options": { "dialect": "vixie", "locale": "de" },
+    "expect": { "text": "Every day at 2:00 AM", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 2:00 AM", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: unknown locale falls back to en" }
+  },
+  {
+    "id": "en-macro-daily",
+    "input": "@daily",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every day at midnight", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at midnight", "span": [0, 6] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-macro-midnight",
+    "input": "@midnight",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every day at midnight", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at midnight", "span": [0, 9] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-macro-hourly",
+    "input": "@hourly",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every hour, on the hour", "locale": "en", "parts": [{ "text": "Every hour, ", "span": null }, { "text": "on the hour", "span": [0, 7] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-macro-weekly",
+    "input": "@weekly",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every Sunday at midnight", "locale": "en", "parts": [{ "text": "Every Sunday", "span": [0, 7] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 7] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-macro-monthly",
+    "input": "@monthly",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On the 1st of every month at midnight", "locale": "en", "parts": [{ "text": "On the 1st", "span": [0, 8] }, { "text": " of every month ", "span": null }, { "text": "at midnight", "span": [0, 8] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-macro-yearly",
+    "input": "@yearly",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On January 1st at midnight", "locale": "en", "parts": [{ "text": "On January 1st", "span": [0, 7] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 7] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-macro-annually",
+    "input": "@annually",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "On January 1st at midnight", "locale": "en", "parts": [{ "text": "On January 1st", "span": [0, 9] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 9] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-macro-reboot",
+    "input": "@reboot",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "At startup", "locale": "en", "parts": [{ "text": "At startup", "span": [0, 7] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-macro-kubernetes-daily",
+    "input": "@daily",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every day at midnight", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at midnight", "span": [0, 6] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-hour-minutes",
+    "input": "@every 1h30m",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every 1 hour and 30 minutes", "locale": "en", "parts": [{ "text": "Every 1 hour and 30 minutes", "span": [0, 12] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-seconds",
+    "input": "@every 90s",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every 90 seconds", "locale": "en", "parts": [{ "text": "Every 90 seconds", "span": [0, 10] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-hour",
+    "input": "@every 1h",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every hour", "locale": "en", "parts": [{ "text": "Every hour", "span": [0, 9] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-fractional-hours",
+    "input": "@every 1.5h",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every 1.5 hours", "locale": "en", "parts": [{ "text": "Every 1.5 hours", "span": [0, 11] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-three-units",
+    "input": "@every 1h2m3s",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every 1 hour, 2 minutes and 3 seconds", "locale": "en", "parts": [{ "text": "Every 1 hour, 2 minutes and 3 seconds", "span": [0, 13] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-milliseconds",
+    "input": "@every 1000ms",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every 1000 milliseconds", "locale": "en", "parts": [{ "text": "Every 1000 milliseconds", "span": [0, 13] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-zero-amount-left-out",
+    "input": "@every 0h30m",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every 30 minutes", "locale": "en", "parts": [{ "text": "Every 30 minutes", "span": [0, 12] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-under-a-second",
+    "input": "@every 100ms",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every second", "locale": "en", "parts": [{ "text": "Every second", "span": [0, 12] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-bare-zero",
+    "input": "@every 0",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every second", "locale": "en", "parts": [{ "text": "Every second", "span": [0, 8] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-truncated-to-a-minute",
+    "input": "@every 1m500ms",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every minute", "locale": "en", "parts": [{ "text": "Every minute", "span": [0, 14] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-rate-minutes",
+    "input": "rate(5 minutes)",
+    "options": { "dialect": "aws" },
+    "expect": { "text": "Every 5 minutes", "locale": "en", "parts": [{ "text": "Every 5 minutes", "span": [0, 15] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-rate-day",
+    "input": "rate(1 day)",
+    "options": { "dialect": "aws" },
+    "expect": { "text": "Every day", "locale": "en", "parts": [{ "text": "Every day", "span": [0, 11] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-rate-hour",
+    "input": "rate(1 hour)",
+    "options": { "dialect": "aws" },
+    "expect": { "text": "Every hour", "locale": "en", "parts": [{ "text": "Every hour", "span": [0, 12] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-rate-days",
+    "input": "rate( 2  days )",
+    "options": { "dialect": "aws" },
+    "expect": { "text": "Every 2 days", "locale": "en", "parts": [{ "text": "Every 2 days", "span": [0, 15] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-verbose-quartz-seconds-timezone",
+    "input": "0 0 2 * * ?",
+    "options": { "dialect": "quartz", "timezone": "Europe/London", "verbose": true },
+    "expect": { "text": "Every day at 2:00:00 AM, Europe/London time", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 2:00:00 AM", "span": [0, 5] }, { "text": ", Europe/London time", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-verbose-aws-every-year",
+    "input": "cron(0 12 * * ? *)",
+    "options": { "dialect": "aws", "verbose": true },
+    "expect": { "text": "Every day at noon, every year, UTC", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at noon", "span": [5, 9] }, { "text": ", every year, UTC", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-verbose-aws-rate",
+    "input": "rate(5 minutes)",
+    "options": { "dialect": "aws", "verbose": true },
+    "expect": { "text": "Every 5 minutes, counted from when the schedule starts, UTC", "locale": "en", "parts": [{ "text": "Every 5 minutes", "span": [0, 15] }, { "text": ", counted from when the schedule starts, UTC", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-verbose-github-actions",
+    "input": "0 2 * * *",
+    "options": { "dialect": "github-actions", "verbose": true },
+    "expect": { "text": "Every day at 2:00 AM, UTC", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 2:00 AM", "span": [0, 3] }, { "text": ", UTC", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-verbose-quartz-year-star",
+    "input": "0 0 2 * * ? *",
+    "options": { "dialect": "quartz", "verbose": true },
+    "expect": { "text": "Every day at 2:00:00 AM, every year, UTC", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 2:00:00 AM", "span": [0, 5] }, { "text": ", every year, UTC", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-verbose-quartz-year-range",
+    "input": "0 0 2 * * ? 2026-2099",
+    "options": { "dialect": "quartz", "verbose": true },
+    "expect": { "text": "Every day at 2:00:00 AM, from 2026 to 2099, UTC", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 2:00:00 AM", "span": [0, 5] }, { "text": ", ", "span": null }, { "text": "from 2026 to 2099", "span": [12, 21] }, { "text": ", UTC", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-verbose-quartz-midnight-stays-a-word",
+    "input": "0 0 0 * * ?",
+    "options": { "dialect": "quartz", "verbose": true },
+    "expect": { "text": "Every day at midnight, UTC", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at midnight", "span": [0, 5] }, { "text": ", UTC", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-verbose-quartz-cadence-seconds",
+    "input": "0 */15 9-17 * * ?",
+    "options": { "dialect": "quartz", "verbose": true },
+    "expect": { "text": "Every 15 minutes from 9:00:00 AM to 5:45:00 PM, UTC", "locale": "en", "parts": [{ "text": "Every 15 minutes", "span": [2, 6] }, { "text": " ", "span": null }, { "text": "from 9:00:00 AM to 5:45:00 PM", "span": [7, 11] }, { "text": ", UTC", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-verbose-frequency",
+    "input": "*/5 * * * *",
+    "options": { "dialect": "github-actions", "timezone": "America/New_York", "verbose": true },
+    "expect": { "text": "Every 5 minutes, America/New_York time", "locale": "en", "parts": [{ "text": "Every 5 minutes", "span": [0, 3] }, { "text": ", America/New_York time", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-verbose-vixie-no-seconds",
+    "input": "0 2 * * *",
+    "options": { "dialect": "vixie", "timezone": "Asia/Tokyo", "verbose": true },
+    "expect": { "text": "Every day at 2:00 AM, Asia/Tokyo time", "locale": "en", "parts": [{ "text": "Every day ", "span": null }, { "text": "at 2:00 AM", "span": [0, 3] }, { "text": ", Asia/Tokyo time", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-verbose-kubernetes-interval",
+    "input": "@every 1h",
+    "options": { "dialect": "kubernetes", "timezone": "America/New_York", "verbose": true },
+    "expect": { "text": "Every hour, counted from when the schedule starts, America/New_York time", "locale": "en", "parts": [{ "text": "Every hour", "span": [0, 9] }, { "text": ", counted from when the schedule starts, America/New_York time", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-verbose-reboot-has-no-suffix",
+    "input": "@reboot",
+    "options": { "dialect": "vixie", "verbose": true },
+    "expect": { "text": "At startup", "locale": "en", "parts": [{ "text": "At startup", "span": [0, 7] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-verbose-never-has-no-suffix",
+    "input": "5-1 * * * *",
+    "options": { "dialect": "vixie", "verbose": true, "timezone": "Europe/London" },
+    "expect": { "text": "Never", "locale": "en", "parts": [{ "text": "Never", "span": [0, 3] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-just-over-a-second",
+    "input": "@every 1.0000001s",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every second", "locale": "en", "parts": [{ "text": "Every second", "span": [0, 17] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-just-under-two-seconds",
+    "input": "@every 1.9999999s",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every second", "locale": "en", "parts": [{ "text": "Every second", "span": [0, 17] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-hour-plus-a-fraction-of-a-second",
+    "input": "@every 1h0.0000001s",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every hour", "locale": "en", "parts": [{ "text": "Every hour", "span": [0, 19] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-sub-nanosecond-term",
+    "input": "@every 1s0.0000001ms",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every second", "locale": "en", "parts": [{ "text": "Every second", "span": [0, 20] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-interval-truncated-to-seconds",
+    "input": "@every 1m30s500ms",
+    "options": { "dialect": "kubernetes" },
+    "expect": { "text": "Every 90 seconds", "locale": "en", "parts": [{ "text": "Every 90 seconds", "span": [0, 17] }] },
+    "provenance": { "kind": "spec", "source": "describe design: macros, intervals, verbose" }
+  },
+  {
+    "id": "en-freq-quartz-hour-wrap-weekdays",
+    "input": "0 */30 22-2 ? * 2-6",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every 30 minutes during the 12 AM, 1 AM, 2 AM, 10 PM and 11 PM hours, every weekday", "locale": "en", "parts": [{ "text": "Every 30 minutes", "span": [2, 6] }, { "text": " ", "span": null }, { "text": "during the 12 AM, 1 AM, 2 AM, 10 PM and 11 PM hours", "span": [7, 11] }, { "text": ", ", "span": null }, { "text": "every weekday", "span": [16, 19] }] },
+    "provenance": { "kind": "spec", "source": "describe design: an hour range that wraps past midnight is listed unless every day matches" }
+  },
+  {
+    "id": "en-freq-hour-wrap-list-weekdays",
+    "input": "0 0-6,22-23 * * 1-5",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every hour, on the hour, during the 12 AM, 1 AM, 2 AM, 3 AM, 4 AM, 5 AM, 6 AM, 10 PM and 11 PM hours, every weekday", "locale": "en", "parts": [{ "text": "Every hour, ", "span": null }, { "text": "on the hour", "span": [0, 1] }, { "text": ", ", "span": null }, { "text": "during the 12 AM, 1 AM, 2 AM, 3 AM, 4 AM, 5 AM, 6 AM, 10 PM and 11 PM hours", "span": [2, 11] }, { "text": ", ", "span": null }, { "text": "every weekday", "span": [16, 19] }] },
+    "provenance": { "kind": "spec", "source": "describe design: an hour range that wraps past midnight is listed unless every day matches" }
+  },
+  {
+    "id": "en-freq-hour-wrap-day-of-month",
+    "input": "*/30 0-2,22-23 1 * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every 30 minutes during the 12 AM, 1 AM, 2 AM, 10 PM and 11 PM hours, on the 1st of every month", "locale": "en", "parts": [{ "text": "Every 30 minutes", "span": [0, 4] }, { "text": " ", "span": null }, { "text": "during the 12 AM, 1 AM, 2 AM, 10 PM and 11 PM hours", "span": [5, 14] }, { "text": ", ", "span": null }, { "text": "on the 1st", "span": [15, 16] }, { "text": " of every month", "span": null }] },
+    "provenance": { "kind": "spec", "source": "describe design: an hour range that wraps past midnight is listed unless every day matches" }
+  },
+  {
+    "id": "en-freq-quartz-hour-wrap-month",
+    "input": "0 */30 22-2 * 1 ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every 30 minutes during the 12 AM, 1 AM, 2 AM, 10 PM and 11 PM hours, in January", "locale": "en", "parts": [{ "text": "Every 30 minutes", "span": [2, 6] }, { "text": " ", "span": null }, { "text": "during the 12 AM, 1 AM, 2 AM, 10 PM and 11 PM hours", "span": [7, 11] }, { "text": ", ", "span": null }, { "text": "in January", "span": [14, 15] }] },
+    "provenance": { "kind": "spec", "source": "describe design: an hour range that wraps past midnight is listed unless every day matches" }
+  },
+  {
+    "id": "en-freq-quartz-hour-wrap-year",
+    "input": "0 */30 22-2 * * ? 2027",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "Every 30 minutes during the 12 AM, 1 AM, 2 AM, 10 PM and 11 PM hours, in 2027 only", "locale": "en", "parts": [{ "text": "Every 30 minutes", "span": [2, 6] }, { "text": " ", "span": null }, { "text": "during the 12 AM, 1 AM, 2 AM, 10 PM and 11 PM hours", "span": [7, 11] }, { "text": ", ", "span": null }, { "text": "in 2027 only", "span": [18, 22] }] },
+    "provenance": { "kind": "spec", "source": "describe design: an hour range that wraps past midnight is listed unless every day matches" }
+  },
+  {
+    "id": "en-freq-minute-wrap",
+    "input": "0-10,50-59 9 * * *",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every hour at minutes 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50, 51, 52, 53, 54, 55, 56, 57, 58 and 59 past, from 9:00 AM to 9:59 AM", "locale": "en", "parts": [{ "text": "Every hour ", "span": null }, { "text": "at minutes 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50, 51, 52, 53, 54, 55, 56, 57, 58 and 59 past", "span": [0, 10] }, { "text": ", ", "span": null }, { "text": "from 9:00 AM to 9:59 AM", "span": [11, 12] }] },
+    "provenance": { "kind": "spec", "source": "describe design: a minute or second range is never read as wrapping" }
+  },
+  {
+    "id": "en-freq-minute-wrap-monday",
+    "input": "0-10,50-59 * * * 1",
+    "options": { "dialect": "vixie" },
+    "expect": { "text": "Every hour at minutes 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50, 51, 52, 53, 54, 55, 56, 57, 58 and 59 past, every Monday", "locale": "en", "parts": [{ "text": "Every hour ", "span": null }, { "text": "at minutes 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50, 51, 52, 53, 54, 55, 56, 57, 58 and 59 past", "span": [0, 10] }, { "text": ", ", "span": null }, { "text": "every Monday", "span": [17, 18] }] },
+    "provenance": { "kind": "spec", "source": "describe design: a minute or second range is never read as wrapping" }
+  },
+  {
+    "id": "en-days-quartz-nearest-first",
+    "input": "0 0 0 1W * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "On the first weekday of the month at midnight", "locale": "en", "parts": [{ "text": "On the first weekday of the month", "span": [6, 8] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: nW never leaves its month" }
+  },
+  {
+    "id": "en-days-quartz-nearest-month-end",
+    "input": "0 0 0 30W * ?",
+    "options": { "dialect": "quartz" },
+    "expect": { "text": "On the weekday nearest the 30th, within the month at midnight", "locale": "en", "parts": [{ "text": "On the weekday nearest the 30th, within the month", "span": [6, 9] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [0, 5] }] },
+    "provenance": { "kind": "spec", "source": "describe design: nW never leaves its month" }
+  },
+  {
+    "id": "en-days-aws-nearest-31st",
+    "input": "cron(0 0 31W * ? *)",
+    "options": { "dialect": "aws" },
+    "expect": { "text": "On the weekday nearest the 31st, within the month at midnight", "locale": "en", "parts": [{ "text": "On the weekday nearest the 31st, within the month", "span": [9, 12] }, { "text": " ", "span": null }, { "text": "at midnight", "span": [5, 8] }] },
+    "provenance": { "kind": "spec", "source": "describe design: nW never leaves its month" }
+  }
+]
