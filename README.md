@@ -53,7 +53,7 @@ Other properties, because a scheduling library that surprises you is worse than 
 
 `corpus/` is the source of truth, not the TypeScript. It is plain JSON plus prose evidence, with no
 dependency on this implementation: dialect data, a closed list of behaviour strategies, JSON Schemas,
-146 parse and run-time cases, 319 describe cases in three locales and 50 convert cases.
+146 parse and run-time cases, 319 describe cases in three locales and 57 convert cases.
 
 Two things make it worth looking at even if you never write a line of JavaScript:
 
