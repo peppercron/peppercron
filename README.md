@@ -75,13 +75,12 @@ corpus/            dialect data, evidence and cases — the source of truth
 
 ## Status
 
-`0.1.0` is the last release. The parser and the run-time engine are done for all five dialects, with
+`0.2.0` is the latest release. The parser and the run-time engine are done for all five dialects, with
 property tests over the DST transitions, and `describe` is done in English, French (unreviewed) and a
-Pig Latin pseudo-locale, with property tests over every dialect and locale. `describe` is on `main`
-and is not in a published release yet.
+Pig Latin pseudo-locale, with property tests over every dialect and locale.
 
 Planned, roughly in order: `lint` (flag expressions that are legal but don't mean what you think —
-AWS's `?` rule first), `convert` (between dialects), a CLI, the site, and Go and Python ports built
+AWS's `?` rule first), `convert` (between dialects), a CLI, and Go and Python ports built
 against the corpus.
 
 ## Development

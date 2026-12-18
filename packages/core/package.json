@@ -1,6 +1,6 @@
 {
   "name": "peppercron",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Parse cron schedules in five common dialects (vixie, Kubernetes, GitHub Actions, Quartz, AWS), compute run times correctly across timezones and DST, and describe them in plain English or French.",
   "license": "MIT",
   "repository": {
