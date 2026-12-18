@@ -27,11 +27,13 @@ corpus/
                               (basic, dst, kubernetes, github-actions, aws, intervals)
   cases/describe/*.json      describe cases: expression and options in, Description or ParseError out;
                               one file per locale (en, fr, en-x-piglatin)
+  cases/convert/*.json       convert cases: expression and a target dialect in, expression and note
+                              codes out, or the reason it cannot be written there (basic, refusals)
 ```
 
 Parse and run-time case files are grouped by subject, not by dialect; their filenames carry no
 meaning beyond that. Describe case files are the exception: one file per locale, named for it. A
-runner loads every `*.json` under `cases/parse`, `cases/next` and `cases/describe`.
+runner loads every `*.json` under `cases/parse`, `cases/next`, `cases/describe` and `cases/convert`.
 
 ## Conventions that apply everywhere
 
@@ -614,6 +616,57 @@ Describe cases carry `provenance.kind: "spec"`: the wording is defined here, not
 case is `needs-fluent-check`**: the phrasing is a draft that no fluent speaker has checked, so a port
 should not offer French as final until the flag has been moved to `fluent-checked`, and a corrected
 phrase is a change to the case, then the code. The English and Pig Latin cases have no `review`.
+
+## Convert cases (`cases/convert/*.json`)
+
+A case gives `input`, `options` (how to read it, as for parse) and `to`, the target dialect id. `expect`
+is the expression in the target, the dialect the input was read as (`from`) and the codes of the notes,
+in order; note messages are English prose and are not compared. `expectError` is a `code` and a `span`;
+a parse error of the input passes through with its own code.
+
+**Exact or refused.** A conversion is returned only if the target fires at exactly the instants the
+source does, ignoring daylight saving: every dialect treats the clock changes differently and no
+expression can carry that, which is what the `dst` note says. Anything less is refused. A port proves
+the property the way the reference does: parse the output in the target and compare the second (`[0]`
+when absent), minute, hour and month values, the years (none when unrestricted) and the day rule below.
+
+**Fields.** A target field is the first of these that the target parses to the same values and the
+same `L`/`W`/`#` terms: the field as typed; its terms rewritten in the target's syntax (day-of-week
+renumbered, names kept as names, a single value with a step written `a-max/n`, `*` written as a range
+when the field must not count as a star); its values as a list, three or more consecutive values
+written `a-b`. A field none of them fits is refused: `special-day` at the `L`/`W`/`#` term, otherwise
+`never-runs`. A source second other than `0` is `seconds` where the target has none; a restricted year
+is `year` where the target has none or the year is outside its range. Quartz writes no year when the
+years are unrestricted; AWS writes `*`; AWS output is always wrapped in `cron(...)`.
+
+**The day rule.** The two day fields are read under the source's `star` and `domDow` strategies as one
+of: every day; day-of-month alone; day-of-week alone; both, combined by OR; both, combined by AND. A
+field that is `?`, or whose values are every day with no `L`/`W`/`#` term, restricts nothing. Under
+`or`, two non-star fields combine by OR unless either restricts nothing (then every day); otherwise
+they combine by AND. The target writes:
+
+| Rule | vixie, kubernetes, github-actions | quartz, aws |
+| --- | --- | --- |
+| every day | `*` `*` | `*` `?` |
+| day-of-month | the field, `*` | the field, `?` |
+| day-of-week | `*`, the field | `?`, the field |
+| OR | both fields, neither a star | refused, `days-or` |
+| AND | both fields, accepted only if the target reads them as AND | refused, `days-and` |
+
+The `days-or` and `days-and` span runs from the start of the day-of-month field to the end of the
+day-of-week field. In practice AND survives only between vixie and github-actions, through a leading
+`*` (`*/2`); robfig's star bit cannot be set by a field that restricts anything.
+
+**Macros and intervals.** A macro the target has with the same expansion is kept (`@daily`); any other
+is expanded and converted. `@reboot` is refused (`reboot`, span the trimmed input). `@every` and
+`rate(...)` convert to each other when the interval is whole minutes (`rate` uses the largest exact unit
+of days, hours and minutes, singular exactly at 1); anything else is `interval`, because a clock-based
+expression fires at different instants from an anchored interval.
+
+**Notes**, in this order: `command-dropped` (a crontab command was left out); `dst` (a calendar schedule
+whose zone has a UTC-offset transition in the coming 366 days); `first-run` (the two dialects'
+`intervalFirst` differ); `github-minimum` (the target is github-actions and two runs can come less than
+5 minutes apart, DERIVATION G6).
 
 ## Provenance
 

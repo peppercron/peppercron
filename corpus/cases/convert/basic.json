@@ -1,0 +1,578 @@
+[
+  {
+    "id": "same-dialect-unchanged",
+    "input": "0 2 * * 1",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "vixie",
+    "expect": {
+      "expression": "0 2 * * 1",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "detected-source",
+    "input": "0 2 * * 1",
+    "to": "quartz",
+    "expect": {
+      "expression": "0 0 2 ? * 2",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "vixie-to-quartz-monday",
+    "input": "0 2 * * 1",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "quartz",
+    "expect": {
+      "expression": "0 0 2 ? * 2",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "vixie-to-aws-names",
+    "input": "0 2 * * MON",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "aws",
+    "expect": {
+      "expression": "cron(0 2 ? * MON *)",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "quartz-to-vixie-monday",
+    "input": "0 0 2 ? * 2",
+    "options": {
+      "dialect": "quartz"
+    },
+    "to": "vixie",
+    "expect": {
+      "expression": "0 2 * * 1",
+      "from": "quartz",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "vixie-to-kubernetes-copied",
+    "input": "0 2 * * 1",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "kubernetes",
+    "expect": {
+      "expression": "0 2 * * 1",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "aws-to-github-names",
+    "input": "cron(0 2 ? * MON *)",
+    "options": {
+      "dialect": "aws"
+    },
+    "to": "github-actions",
+    "expect": {
+      "expression": "0 2 * * MON",
+      "from": "aws",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "vixie-renumbered-for-aws",
+    "input": "0 9 * * 1-5",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "aws",
+    "expect": {
+      "expression": "cron(0 9 ? * 2-6 *)",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "single-step-for-vixie",
+    "input": "0 5/15 * * * ?",
+    "options": {
+      "dialect": "quartz"
+    },
+    "to": "vixie",
+    "expect": {
+      "expression": "5-59/15 * * * *",
+      "from": "quartz",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "aws-any-year-to-quartz",
+    "input": "cron(0 2 * * ? *)",
+    "options": {
+      "dialect": "aws"
+    },
+    "to": "quartz",
+    "expect": {
+      "expression": "0 0 2 * * ?",
+      "from": "aws",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "quartz-year-to-aws",
+    "input": "0 0 2 * * ? 2027",
+    "options": {
+      "dialect": "quartz"
+    },
+    "to": "aws",
+    "expect": {
+      "expression": "cron(0 2 * * ? 2027)",
+      "from": "quartz",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "quartz-no-year-to-aws",
+    "input": "0 0 2 * * ?",
+    "options": {
+      "dialect": "quartz"
+    },
+    "to": "aws",
+    "expect": {
+      "expression": "cron(0 2 * * ? *)",
+      "from": "quartz",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "days-or-kept",
+    "input": "0 0 1 * 1",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "github-actions",
+    "expect": {
+      "expression": "0 0 1 * 1",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "days-and-kept-for-github",
+    "input": "0 0 */2 * 1",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "github-actions",
+    "expect": {
+      "expression": "0 0 */2 * 1",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "kubernetes-stepped-star-to-vixie",
+    "input": "0 0 */2 * 1",
+    "options": {
+      "dialect": "kubernetes"
+    },
+    "to": "vixie",
+    "expect": {
+      "expression": "0 0 1-31/2 * 1",
+      "from": "kubernetes",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "restricted-but-every-day",
+    "input": "0 0 1-31 * 1-5",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "quartz",
+    "expect": {
+      "expression": "0 0 0 * * ?",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "nth-weekday-quartz-to-aws",
+    "input": "0 0 0 ? * 6#3",
+    "options": {
+      "dialect": "quartz"
+    },
+    "to": "aws",
+    "expect": {
+      "expression": "cron(0 0 ? * 6#3 *)",
+      "from": "quartz",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "last-day-aws-to-quartz",
+    "input": "cron(0 9 L * ? *)",
+    "options": {
+      "dialect": "aws"
+    },
+    "to": "quartz",
+    "expect": {
+      "expression": "0 0 9 L * ?",
+      "from": "aws",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "nearest-weekday-aws-to-quartz",
+    "input": "cron(0 9 15W * ? *)",
+    "options": {
+      "dialect": "aws"
+    },
+    "to": "quartz",
+    "expect": {
+      "expression": "0 0 9 15W * ?",
+      "from": "aws",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "kubernetes-question-is-star",
+    "input": "? ? ? ? ?",
+    "options": {
+      "dialect": "kubernetes"
+    },
+    "to": "vixie",
+    "expect": {
+      "expression": "* * * * *",
+      "from": "kubernetes",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "macro-kept",
+    "input": "@daily",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "kubernetes",
+    "expect": {
+      "expression": "@daily",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "macro-expanded",
+    "input": "@daily",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "quartz",
+    "expect": {
+      "expression": "0 0 0 * * ?",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "macro-expanded-renumbered",
+    "input": "@weekly",
+    "options": {
+      "dialect": "kubernetes"
+    },
+    "to": "aws",
+    "expect": {
+      "expression": "cron(0 0 ? * 1 *)",
+      "from": "kubernetes",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "rate-to-every",
+    "input": "rate(90 minutes)",
+    "options": {
+      "dialect": "aws"
+    },
+    "to": "kubernetes",
+    "expect": {
+      "expression": "@every 1h30m",
+      "from": "aws",
+      "notes": [
+        "first-run"
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "every-to-rate",
+    "input": "@every 1h30m",
+    "options": {
+      "dialect": "kubernetes"
+    },
+    "to": "aws",
+    "expect": {
+      "expression": "rate(90 minutes)",
+      "from": "kubernetes",
+      "notes": [
+        "first-run"
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "every-to-rate-day",
+    "input": "@every 24h",
+    "options": {
+      "dialect": "kubernetes"
+    },
+    "to": "aws",
+    "expect": {
+      "expression": "rate(1 day)",
+      "from": "kubernetes",
+      "notes": [
+        "first-run"
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "rate-days-to-every",
+    "input": "rate(3 days)",
+    "options": {
+      "dialect": "aws"
+    },
+    "to": "kubernetes",
+    "expect": {
+      "expression": "@every 72h",
+      "from": "aws",
+      "notes": [
+        "first-run"
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "command-dropped",
+    "input": "0 2 * * * /bin/backup",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "kubernetes",
+    "expect": {
+      "expression": "0 2 * * *",
+      "from": "vixie",
+      "notes": [
+        "command-dropped"
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "dst-note",
+    "input": "0 2 * * *",
+    "options": {
+      "dialect": "vixie",
+      "timezone": "America/New_York"
+    },
+    "to": "quartz",
+    "expect": {
+      "expression": "0 0 2 * * ?",
+      "from": "vixie",
+      "notes": [
+        "dst"
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "no-dst-note-without-dst",
+    "input": "0 2 * * *",
+    "options": {
+      "dialect": "vixie",
+      "timezone": "Asia/Tokyo"
+    },
+    "to": "quartz",
+    "expect": {
+      "expression": "0 0 2 * * ?",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "github-minimum-note",
+    "input": "*/2 * * * *",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "github-actions",
+    "expect": {
+      "expression": "*/2 * * * *",
+      "from": "vixie",
+      "notes": [
+        "github-minimum"
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "github-minimum-across-hour",
+    "input": "58,0 * * * *",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "github-actions",
+    "expect": {
+      "expression": "58,0 * * * *",
+      "from": "vixie",
+      "notes": [
+        "github-minimum"
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "github-five-minutes-fine",
+    "input": "*/5 * * * *",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "github-actions",
+    "expect": {
+      "expression": "*/5 * * * *",
+      "from": "vixie",
+      "notes": []
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  }
+]

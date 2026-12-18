@@ -1,0 +1,325 @@
+[
+  {
+    "id": "unknown-target",
+    "input": "0 2 * * 1",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "nope",
+    "expectError": {
+      "code": "unknown-dialect",
+      "span": [
+        0,
+        0
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "parse-error-passes-through",
+    "input": "0 99 * * *",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "quartz",
+    "expectError": {
+      "code": "out-of-range",
+      "span": [
+        2,
+        4
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "not-in-source",
+    "input": "0 2 L * *",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "kubernetes",
+    "expectError": {
+      "code": "not-in-source",
+      "span": [
+        4,
+        5
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "seconds",
+    "input": "30 0 2 * * ?",
+    "options": {
+      "dialect": "quartz"
+    },
+    "to": "vixie",
+    "expectError": {
+      "code": "seconds",
+      "span": [
+        0,
+        2
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "year-no-field",
+    "input": "0 0 2 * * ? 2027",
+    "options": {
+      "dialect": "quartz"
+    },
+    "to": "vixie",
+    "expectError": {
+      "code": "year",
+      "span": [
+        12,
+        16
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "year-out-of-range",
+    "input": "cron(0 2 * * ? 2150)",
+    "options": {
+      "dialect": "aws"
+    },
+    "to": "quartz",
+    "expectError": {
+      "code": "year",
+      "span": [
+        15,
+        19
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "days-or-quartz",
+    "input": "0 0 1 * 1",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "quartz",
+    "expectError": {
+      "code": "days-or",
+      "span": [
+        4,
+        9
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "days-or-aws",
+    "input": "0 0 1 * 1",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "aws",
+    "expectError": {
+      "code": "days-or",
+      "span": [
+        4,
+        9
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "days-and-kubernetes",
+    "input": "0 0 */2 * 1",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "kubernetes",
+    "expectError": {
+      "code": "days-and",
+      "span": [
+        4,
+        11
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "days-and-quartz-to-vixie",
+    "input": "0 0 0 1 * 2",
+    "options": {
+      "dialect": "quartz"
+    },
+    "to": "vixie",
+    "expectError": {
+      "code": "days-and",
+      "span": [
+        6,
+        11
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "special-last-day",
+    "input": "0 0 0 L * ?",
+    "options": {
+      "dialect": "quartz"
+    },
+    "to": "vixie",
+    "expectError": {
+      "code": "special-day",
+      "span": [
+        6,
+        7
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "special-lw-not-in-aws",
+    "input": "0 0 0 LW * ?",
+    "options": {
+      "dialect": "quartz"
+    },
+    "to": "aws",
+    "expectError": {
+      "code": "special-day",
+      "span": [
+        6,
+        8
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "special-nth-weekday",
+    "input": "0 0 0 ? * 6#3",
+    "options": {
+      "dialect": "quartz"
+    },
+    "to": "vixie",
+    "expectError": {
+      "code": "special-day",
+      "span": [
+        10,
+        13
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "reboot",
+    "input": "@reboot",
+    "options": {
+      "dialect": "vixie"
+    },
+    "to": "kubernetes",
+    "expectError": {
+      "code": "reboot",
+      "span": [
+        0,
+        7
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "interval-to-cron",
+    "input": "rate(5 minutes)",
+    "options": {
+      "dialect": "aws"
+    },
+    "to": "vixie",
+    "expectError": {
+      "code": "interval",
+      "span": [
+        0,
+        15
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "interval-seconds-to-rate",
+    "input": "@every 90s",
+    "options": {
+      "dialect": "kubernetes"
+    },
+    "to": "aws",
+    "expectError": {
+      "code": "interval",
+      "span": [
+        0,
+        10
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  },
+  {
+    "id": "interval-to-quartz",
+    "input": "@every 5m",
+    "options": {
+      "dialect": "kubernetes"
+    },
+    "to": "quartz",
+    "expectError": {
+      "code": "interval",
+      "span": [
+        0,
+        9
+      ]
+    },
+    "provenance": {
+      "kind": "spec",
+      "source": "convert rules, corpus/README.md"
+    }
+  }
+]

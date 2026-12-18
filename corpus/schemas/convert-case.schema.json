@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "input", "to", "provenance"],
+    "oneOf": [{ "required": ["expect"] }, { "required": ["expectError"] }],
+    "properties": {
+      "id": { "description": "Unique within the corpus; a runner reports failures by it.", "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "input": { "description": "The expression exactly as a user would type it. Spans index into it.", "type": "string" },
+      "options": {
+        "description": "How to read the input, as for parse. Omitting `dialect` exercises detection; omitting `timezone` means UTC.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": { "dialect": { "type": "string" }, "timezone": { "type": "string" } }
+      },
+      "to": { "description": "Id of the dialect to convert into.", "type": "string" },
+      "expect": {
+        "description": "A successful conversion: the expression in the target dialect, the dialect the input was read as, and the codes of the notes in order. Note messages are English prose and are not compared.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["expression", "from", "notes"],
+        "properties": {
+          "expression": { "type": "string" },
+          "from": { "type": "string" },
+          "notes": { "type": "array", "items": { "enum": ["command-dropped", "dst", "first-run", "github-minimum"] } }
+        }
+      },
+      "expectError": {
+        "description": "Why the schedule cannot be written in the target dialect, compared on `code` and `span`. Parse errors of the input pass through with their own codes.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "span"],
+        "properties": {
+          "code": {
+            "enum": [
+              "empty", "field-count", "bad-token", "out-of-range", "bad-step", "bad-range", "unknown-macro", "unknown-dialect", "bad-timezone", "bad-wrapper", "bad-interval",
+              "seconds", "year", "special-day", "days-or", "days-and", "interval", "reboot", "never-runs", "not-in-source", "unverified"
+            ]
+          },
+          "span": { "description": "[start, end) character offsets into `input`, as UTF-16 code units: the part that cannot move.", "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 }
+        }
+      },
+      "provenance": {
+        "description": "`spec` = the convert rules in corpus/README.md; the other kinds as in parse-case.schema.json.",
+        "type": "object",
+        "required": ["kind"],
+        "properties": { "kind": { "enum": ["spec", "derived", "assumed", "captured"] }, "source": { "type": "string" } }
+      }
+    }
+  }
+}
