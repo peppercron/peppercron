@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the major version is `0`, the
 public API may still change in a minor release; each such change is listed here.
 
+## Unreleased
+
+### Added
+
+- `convert(schedule, to, opts?)` writes a schedule in another dialect so that it fires at exactly
+  the same times, or refuses with a code and the span of the part that cannot move. Notes report what
+  the expression cannot show: a dropped crontab command, daylight saving, the first run of an
+  interval, and GitHub Actions' five-minute minimum.
+- Convert cases in the corpus (`corpus/cases/convert/`) with their schema and rules.
+
+### Changed
+
+- The size budget is 16 KB gzipped, up from 14 KB, for `convert`.
+
 ## 0.2.0 — 2026-12-18
 
 ### Added

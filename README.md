@@ -38,19 +38,22 @@ four of your users.
 
 Other properties, because a scheduling library that surprises you is worse than none:
 
-- **Never throws.** `parse` and `describe` return a result; `next`, `prev` and `matches` return `[]` or `false`.
-- **Zero runtime dependencies**, ESM + CJS, browser-safe, under 14 KB gzipped.
+- **Never throws.** `parse`, `describe` and `convert` return a result; `next`, `prev` and `matches` return `[]` or `false`.
+- **Zero runtime dependencies**, ESM + CJS, browser-safe, under 16 KB gzipped.
 - **Every field and term carries its character span**, for editor underlines and error markers.
 - **Intervals too** — Kubernetes `@every 1h30m` and EventBridge `rate(5 minutes)`.
 - **Plain-language descriptions.** `describe('0 0 * * 1')` is "Every Monday at midnight", in English or
   French (French is an unreviewed draft), with each phrase linked to the span of the expression it came
   from. There is a Pig Latin pseudo-locale for checking translation seams.
+- **Converts between dialects.** `convert('0 2 * * 1', 'quartz')` is `0 0 2 ? * 2`. A conversion is
+  exact or refused with the reason and the part that cannot move: Quartz's seconds, AWS's years,
+  `L`/`W`/`#`, and day rules another dialect cannot say.
 
 ## The corpus
 
 `corpus/` is the source of truth, not the TypeScript. It is plain JSON plus prose evidence, with no
 dependency on this implementation: dialect data, a closed list of behaviour strategies, JSON Schemas,
-and 146 parse and run-time cases plus 319 describe cases in three locales.
+146 parse and run-time cases, 319 describe cases in three locales and 50 convert cases.
 
 Two things make it worth looking at even if you never write a line of JavaScript:
 
@@ -79,9 +82,11 @@ corpus/            dialect data, evidence and cases — the source of truth
 property tests over the DST transitions, and `describe` is done in English, French (unreviewed) and a
 Pig Latin pseudo-locale, with property tests over every dialect and locale.
 
+`convert` is on main and not in a release yet, with property tests that every conversion fires at the
+same times as its source.
+
 Planned, roughly in order: `lint` (flag expressions that are legal but don't mean what you think —
-AWS's `?` rule first), `convert` (between dialects), a CLI, and Go and Python ports built
-against the corpus.
+AWS's `?` rule first), a CLI, and Go and Python ports built against the corpus.
 
 ## Development
 

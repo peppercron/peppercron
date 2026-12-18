@@ -3,13 +3,14 @@
 Parse cron schedules and compute when they run, correctly across timezones and DST.
 
 - Zero runtime dependencies. Works in Node and in the browser.
-- Never throws. `parse` and `describe` return a result; `next`, `prev` and `matches` return `[]` or `false` for input they cannot use.
+- Never throws. `parse`, `describe` and `convert` return a result; `next`, `prev` and `matches` return `[]` or `false` for input they cannot use.
 - DST behaviour follows what each scheduler really does: derived from the cronie, Quartz and robfig/cron source where there is one, and from GitHub's and AWS's own documentation where there is not - with every remaining gap written down as an explicit assumption rather than a guess (see the corpus [Assumptions list](../../corpus/README.md#assumptions)).
 - Every parsed field and term carries its character span in the source, for editors and error underlines.
 - Every schedule can be described in plain language, in English, French or Pig Latin, with each phrase linked to the part of the expression it came from.
-- Under 14 KB gzipped.
+- Converts a schedule between dialects exactly, or says why it cannot.
+- Under 16 KB gzipped.
 
-Five dialects are supported. `lint` and `convert` are planned.
+Five dialects are supported. `lint` is planned.
 
 | Dialect | What it is | A run in a gap (spring forward) | A run in an overlap (fall back) |
 | --- | --- | --- | --- |
@@ -267,6 +268,58 @@ describe('0 0 * * 1', { locale: 'fr' });
 //          { text: ' ', span: null },
 //          { text: 'à minuit', span: [0, 3] } ]
 ```
+
+## Convert
+
+```ts
+import { convert } from 'peppercron';
+
+convert('0 2 * * 1', 'quartz', { dialect: 'vixie' });
+// { ok: true, value: { expression: '0 0 2 ? * 2', from: 'vixie', notes: [] } }
+
+convert('0 0 1 * 1', 'aws', { dialect: 'vixie' });
+// { ok: false, error: { code: 'days-or', message: '...', span: [4, 9] } }
+```
+
+`convert(s, to, opts?)` writes a schedule in another dialect so that it fires at exactly the same times. `s` is a parsed `Schedule` or a string, read as `parse` would read it with `opts.dialect` and `opts.timezone` (the dialect is detected when you leave it out, and `value.from` says which one was used). It never throws.
+
+The same schedule in each dialect:
+
+| Dialect | Every Monday at 02:00 |
+| --- | --- |
+| `vixie`, `kubernetes`, `github-actions` | `0 2 * * 1` |
+| `quartz` | `0 0 2 ? * 2` |
+| `aws` | `cron(0 2 ? * MON *)` (from `0 2 * * MON`; names stay names) |
+
+Fields that mean the same thing in the target are copied as you typed them; only what has to change is rewritten. Every result is parsed again in the target and checked against the source before it is returned, so a conversion is exact or it is refused. Nothing approximate comes back.
+
+**When it refuses**, `error.span` marks the part of the input that cannot move:
+
+| `code` | Why |
+| --- | --- |
+| `seconds` | A seconds value other than 0, for a dialect with no seconds field. |
+| `year` | A restricted year, for a dialect with no year field or a narrower year range. |
+| `special-day` | `L`, `W`, `LW`, `nL` or `n#k`, for a dialect that lacks it. |
+| `days-or` | Both day fields restricted, meaning either one (`0 0 1 * 1`: the 1st *or* any Monday). Quartz and AWS cannot say OR. |
+| `days-and` | Both day fields restricted, meaning both at once. Only vixie and GitHub Actions can say it, and only with a leading `*` (`*/2`). |
+| `interval` | `@every` or `rate(...)` to a dialect without one (a clock-based expression fires at different times), or a duration `rate(...)` cannot hold (not whole minutes). |
+| `reboot` | `@reboot`, which only vixie has. |
+| `never-runs` | A field the target cannot write at all (a vixie range that is empty). |
+| `not-in-source` | A term the source dialect itself does not support. |
+| `unverified` | The final check failed. This is a bug: please report it. |
+
+A string that does not parse returns the same `ParseError` that `parse` would.
+
+**Notes** come with a successful conversion. They are true of it but the expression cannot show them:
+
+| `code` | When |
+| --- | --- |
+| `command-dropped` | A crontab line's command was left out. |
+| `dst` | The timezone has daylight saving. Every dialect handles the clock changes differently (see [DST](#dst)), so runs near them can differ. |
+| `first-run` | Between `@every` and `rate(...)`: AWS runs as soon as the schedule is created, Kubernetes one interval later. |
+| `github-minimum` | GitHub Actions runs a schedule at most once every 5 minutes, and two runs can come closer than that. |
+
+The timezone is never part of the expression in any dialect: set it where your scheduler takes it.
 
 ## DST
 
