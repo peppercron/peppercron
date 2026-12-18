@@ -45,3 +45,11 @@ describe('public entry point', () => {
     }
   });
 });
+
+describe('public dialect data', () => {
+  it('exports getDialect with each dialect\'s fields', async () => {
+    const { getDialect } = await import('../src/index');
+    expect(getDialect('quartz')?.fields.map((f) => f.name)).toEqual(['second', 'minute', 'hour', 'dayOfMonth', 'month', 'dayOfWeek', 'year']);
+    expect(getDialect('nope')).toBeUndefined();
+  });
+});

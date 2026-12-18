@@ -321,6 +321,10 @@ A string that does not parse returns the same `ParseError` that `parse` would.
 
 The timezone is never part of the expression in any dialect: set it where your scheduler takes it.
 
+## Dialect data
+
+`getDialect(id)` returns a dialect's data as the corpus defines it (`corpus/dialects/<id>.json`): its fields in order, with each field's range, whether it takes month or day names, and which special tokens (`?`, `L`, `W`, `#`) it allows, plus its macros and behaviour strategies. An unknown id returns `undefined`. It is meant for editors and legends: what each field accepts, in the dialect the user picked.
+
 ## DST
 
 The same expression behaves differently on different schedulers, and the library models that.

@@ -1,8 +1,10 @@
 import { createCore } from './core';
+import { getDialect } from './dialects';
 import { intlTz } from './tz-intl';
 
 export type * from './types';
-export { createCore, intlTz };
+export type { DialectSpec, FieldSpec } from './dialects';
+export { createCore, getDialect, intlTz };
 
 const core = createCore(intlTz);
 

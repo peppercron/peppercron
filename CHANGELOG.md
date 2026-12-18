@@ -15,6 +15,8 @@ public API may still change in a minor release; each such change is listed here.
   the expression cannot show: a dropped crontab command, daylight saving, the first run of an
   interval, and GitHub Actions' five-minute minimum.
 - Convert cases in the corpus (`corpus/cases/convert/`) with their schema and rules.
+- `getDialect(id)` and the `DialectSpec` and `FieldSpec` types are exported: each dialect's fields,
+  ranges, names and special tokens, for editors and legends.
 
 ### Changed
 
